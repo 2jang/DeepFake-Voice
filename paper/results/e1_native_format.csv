@@ -1,0 +1,14 @@
+﻿group,label,files,sample_rate,format,subtype,channels,dur_median_s,unreadable
+KoAAD fake: google_cloud_tts,fake,3057,24000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,3.77,0
+KoAAD fake: naver_news,fake,7377,"24000: 100.0%, 44100: 0.0%",MP3: 100.0%,MPEG_LAYER_III: 100.0%,1: 100.0%,7.18,0
+KoAAD fake: xtts2,fake,2000,24000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,4.45,0
+MLAAD fake (ko),fake,5000,22050: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,9.3,0
+MLAAD fake (non-ko),fake,293000,22050: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,7.44,0
+SpeechFake fake: CosyVoice,fake,30643,16000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,6.99,0
+SpeechFake fake: EdgeTTS,fake,20000,16000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,4.85,0
+SpeechFake fake: MeloTTS,fake,20000,16000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,5.53,0
+SpeechFake fake: OpenVoice,fake,9576,16000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,4.87,0
+SpeechFake fake: SeedVC,fake,2509,16000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,5.79,0
+AI Hub real (KoAAD),real,622905,44100: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,5.38,0
+M-AILABS real,real,493669,"16000: 97.9%, 22050: 1.1%, 44100: 1.0%, 0: 0.0%","WAV: 100.0%, ERR: 0.0%","PCM_16: 100.0%, : 0.0%","1: 100.0%, 0: 0.0%",6.88,11
+SpeechFake real (CommonVoice),real,2500,16000: 100.0%,WAV: 100.0%,PCM_16: 100.0%,1: 100.0%,5.8,0
