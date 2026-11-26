@@ -38,6 +38,10 @@ MODELS = {  # 태그: (구조, 체크포인트, 배치)
     "rawnet2": ("rawnet2", "rawnet2_call", 64),
     "aasist": ("aasist", "aasist_call", 24),
 }
+# 학습 분할별 모델. 기본 실행에는 넣지 않고 --models 로 골라 돌린다.
+SPLIT_MODELS = {f"{a}_{c}": (a, f"{a}_{c}", bs) for a, bs in (("lcnn", 256), ("rawnet2", 64), ("aasist", 24))
+                for c in ("c1", "c2", "c3")}
+ALL_MODELS = {**MODELS, **SPLIT_MODELS}
 PER_CLASS = {"T1": 10_000, "T2": 2_500, "T3": 2_500}  # T1 은 전체(982개)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -52,15 +56,46 @@ def lowpass(cut: float):
     return lambda x, ctx: chunked(lambda b: sosfiltfilt(sos, b, axis=-1), x)
 
 
-def roundtrip(mid_sr: int):
-    """16k -> mid -> 16k. 전처리와 같은 리샘플러(soxr HQ)."""
+def q16(x: np.ndarray) -> np.ndarray:
+    """16비트 WAV 로 저장했다가 다시 읽은 것과 같은 양자화. 전처리(sf.write 기본값 PCM_16)가 남기는 것과 같다."""
+    return (np.clip(np.round(x * 32768.0), -32768, 32767) / 32768.0).astype(np.float32)
+
+
+def with_q16(fn):
+    """섭동 뒤에 16비트 양자화. 부동소수 그대로면 실제 파일에는 없는 깊이의 빈 대역이 생길 수 있어 그 대조군이다."""
+    return lambda x, ctx: q16(fn(x, ctx))
+
+
+def roundtrip(mid_sr: int, quantize: bool = False):
+    """16k -> mid -> 16k. 전처리와 같은 리샘플러(soxr HQ).
+
+    quantize=True 면 중간 파일과 최종 파일을 모두 16비트로 저장한 것처럼 만든다
+    (원본이 mid_sr 로 배포됐다가 전처리로 16k 가 된 경로의 모사).
+    """
     def f(x, ctx):
         out = np.empty_like(x)
         for i, c in enumerate(x):
-            y = soxr.resample(soxr.resample(c, SR, mid_sr, quality="HQ"), mid_sr, SR, quality="HQ")
+            mid = soxr.resample(c, SR, mid_sr, quality="HQ")
+            if quantize:
+                mid = q16(mid)
+            y = soxr.resample(mid, mid_sr, SR, quality="HQ")
             out[i] = y[:N] if len(y) >= N else np.pad(y, (0, N - len(y)))
-        return out
+        return q16(out) if quantize else out
     return f
+
+
+def soxr_one_pass(x, ctx):
+    """전처리가 남기는 것과 같은 대역 끝 감쇠를 **한 번만** 건다.
+
+    16k→32k(soxr HQ)로 올린 뒤 짝수 표본만 취한다. 32k 신호에는 8kHz 위 성분이 없어 표본을 솎아도
+    겹침(aliasing)이 생기지 않고, 시간도 어긋나지 않는다. 백색잡음으로 잰 응답은 전처리의
+    22.05k/24k/44.1k→16k 와 같다(7.5kHz -0.4 dB, 7.75kHz -16 dB, 7.9kHz -51 dB).
+    왕복(rt_up_*)은 같은 감쇠가 두 번 걸려 실제 전처리 파일보다 대역 끝이 더 깊게 빈다.
+    """
+    out = np.empty_like(x)
+    for i, c in enumerate(x):
+        out[i] = soxr.resample(c, SR, 2 * SR, quality="HQ")[::2][:N]
+    return out
 
 
 def white(alpha: float, band: tuple[float, float] | None = None):
@@ -97,6 +132,32 @@ def peak_norm(x, ctx):
 def repeat_pad(x, ctx):
     """0으로 채우는 대신 음성을 반복해 4초를 채운다 (짧은 클립만 달라짐)."""
     return ctx["x_rep"]
+
+
+def trim_sil(x, ctx):
+    """파일 앞뒤의 무음(-50 dBFS 미만 20ms 프레임)을 잘라낸 뒤 가운데 4초를 다시 잡는다."""
+    return ctx["x_trim"]
+
+
+def trim_edges(w: np.ndarray, thr_db: float = -50.0, frame: int = 320) -> np.ndarray:
+    """앞뒤 무음 프레임 제거. features.py 의 무음 정의와 같다. 전부 무음이면 그대로 둔다."""
+    n = len(w) // frame
+    if n == 0:
+        return w
+    db = 20 * np.log10(np.sqrt((w[:n * frame].reshape(n, frame) ** 2).mean(axis=1)) + 1e-9)
+    act = np.flatnonzero(db >= thr_db)
+    if len(act) == 0:
+        return w
+    end = (act[-1] + 1) * frame if act[-1] < n - 1 else len(w)
+    return w[act[0] * frame:end]
+
+
+def center_crop(w: np.ndarray) -> np.ndarray:
+    """train.py 의 평가 방식: 가운데 4초, 짧으면 뒤를 0으로 채움."""
+    if len(w) >= N:
+        s = (len(w) - N) // 2
+        return w[s:s + N]
+    return np.pad(w, (0, N - len(w)))
 
 
 def mp3(bitrate: str):
@@ -137,11 +198,19 @@ CONDS = {
     **{f"noise_{a:g}": white(a) for a in (3e-5, 1e-4, 3e-4, 1e-3)},          # 3e-5 ≈ 16비트 1 LSB
     "noise_1e-3_hi7k": white(1e-3, (7000, SR / 2)),                          # 7kHz 위에만
     "noise_1e-3_lo7k": white(1e-3, (0, 7000)),                               # 7kHz 아래에만
+    "noise_1e-4_hi7k": white(1e-4, (7000, SR / 2)),                          # 같은 비교를 10배 약한 잡음으로
+    "noise_1e-4_lo7k": white(1e-4, (0, 7000)),
     "gain_-20dB": gain(-20), "gain_-6dB": gain(-6), "peak_norm": peak_norm,
     "repeat_pad": repeat_pad,
+    "trim_sil": trim_sil,             # 앞뒤 무음 길이 단서를 없앤다
     "zeros_dither": zeros_dither,     # 디지털 무음만 없앤다
     "gate_to_zero": gate_to_zero,     # 모두에게 디지털 무음을 만든다
     "mp3_64k": mp3("64k"), "mp3_128k": mp3("128k"),
+    # 16비트 양자화 대조군: 섭동한 클립을 실제 파일처럼 16비트로 저장한 경우
+    "q16": lambda x, ctx: q16(x),     # 원본은 이미 16비트라 clean 과 점수가 같아야 한다 (확인용)
+    **{f"rt_up_{m}_q16": roundtrip(m, quantize=True) for m in (22050, 24000, 44100)},
+    "lp_7750_q16": with_q16(lowpass(7750)), "lp_7000_q16": with_q16(lowpass(7000)),
+    "soxr_1pass_q16": with_q16(soxr_one_pass),   # 전처리와 같은 감쇠를 한 번만: 가장 현실에 가까운 조건
 }
 
 
@@ -152,7 +221,9 @@ def load_set(tset: str, limit: int = 0):
     df = pd.concat([d.sample(n=min(k, len(d)), random_state=0) for _, d in df.groupby("label")]).reset_index(drop=True)
     x = np.zeros((len(df), N), dtype=np.float32)
     x_rep = np.zeros_like(x)
+    x_trim = np.zeros_like(x)
     short = np.zeros(len(df), dtype=bool)
+    trimmed_s = np.zeros(len(df), dtype=np.float32)   # 잘려 나간 앞뒤 무음 길이(초)
     for i, p in enumerate(df.file_path):
         w, sr = sf.read(str(ROOT / norm(p)), dtype="float32")
         assert sr == SR
@@ -165,12 +236,15 @@ def load_set(tset: str, limit: int = 0):
             short[i] = True
             x[i, :len(w)] = w
             x_rep[i] = np.tile(w, N // len(w) + 1)[:N]
+        wt = trim_edges(w)
+        trimmed_s[i] = (len(w) - len(wt)) / SR
+        x_trim[i] = center_crop(wt)
     y = (df.label == "real").to_numpy().astype(np.int8)
-    return df, x, x_rep, y, short
+    return df, x, x_rep, x_trim, y, short, trimmed_s
 
 
 def load_model(tag: str) -> torch.nn.Module:
-    arch, ckpt, _ = MODELS[tag]
+    arch, ckpt, _ = ALL_MODELS[tag]
     m = get_model(arch, num_classes=2, num_samples=N)
     st = torch.load(ROOT / "experiments" / "checkpoints" / f"{ckpt}_best.pt", map_location="cpu", weights_only=True)
     consume_prefix_in_state_dict_if_present(st, "_orig_mod.")
@@ -201,13 +275,13 @@ def main() -> None:
     print(f"device {dev} | models {list(models)} | {len(args.conds)} conditions", flush=True)
     for tset in args.sets:
         t0 = time.time()
-        df, x, x_rep, y, short = load_set(tset, args.limit)
-        ctx = {"x_rep": x_rep, "gid": np.arange(len(df))}
+        df, x, x_rep, x_trim, y, short, trimmed_s = load_set(tset, args.limit)
+        ctx = {"x_rep": x_rep, "x_trim": x_trim, "gid": np.arange(len(df))}
         cache = CACHE / (f"e3_scores_{tset}.npz" if not args.limit else f"e3_scores_{tset}_test.npz")
         store = dict(np.load(cache, allow_pickle=False)) if cache.exists() else {}
         if "y" in store and (len(store["y"]) != len(y) or not np.array_equal(store["y"], y)):
             store = {}
-        store["y"], store["short"] = y, short
+        store["y"], store["short"], store["trimmed_s"] = y, short, trimmed_s
         print(f"[{tset}] {len(df)} clips (real {int(y.sum())}, fake {int((1 - y).sum())}, short {int(short.sum())})"
               f" loaded in {time.time() - t0:.0f}s", flush=True)
         for cname in args.conds:
@@ -218,12 +292,12 @@ def main() -> None:
             xp = CONDS[cname](x, ctx)
             t2 = time.time()
             for t in todo:
-                store[f"{t}|{cname}"] = score(models[t], xp, MODELS[t][2])
+                store[f"{t}|{cname}"] = score(models[t], xp, ALL_MODELS[t][2])
             np.savez(cache, **store)
             print(f"  {cname:18s} perturb {t2 - t1:5.1f}s  score {time.time() - t2:6.1f}s", flush=True)
             del xp
         df[["file_path", "label", "tts_type"]].to_csv(CACHE / f"e3_clips_{tset}.csv", index=False)
-        del x, x_rep
+        del x, x_rep, x_trim
     print("done", flush=True)
 
 
