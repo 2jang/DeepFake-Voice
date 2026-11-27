@@ -1,0 +1,155 @@
+"""E5 의 표를 만든다. eval_e5.py 의 출력(e5_eval*.csv, e5_by_group*.csv, e5_natural_sr*.csv)과 학습 로그를 읽는다.
+
+  표 A  학습 조합 × 조건: 검증 EER(본 합성기)과, 평가셋마다 진짜를 진짜로 / 가짜를 가짜로 판정한 비율(문턱값 0.5), EER
+  표 B  같은 것을 검증셋에서 정한 문턱값으로
+  표 C  합성기 계열별·화자별로 진짜로 판정한 비율
+  표 D  섭동별로 진짜를 진짜로 / 가짜를 가짜로 판정한 비율
+  표 E  자연 실험(같은 화자의 진짜 음성, 원본 샘플레이트만 다름)
+  표 F  에포크별 검증 EER
+
+시드가 여럿이면 평균 ± 표준편차를 적는다. 하나면 값(과 EER 의 95% 구간)을 적는다.
+평가셋의 짝이 학습 조합에 없으면 출처 밖 평가다(MK → T1, MS → T2, KS → T3). 표에서 † 로 표시한다.
+
+실행: python paper/exp/e5_tables.py [--tag pilot] [--out e5_tables.md]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+E5 = ROOT / "experiments" / "e5"
+RESULTS = ROOT / "paper" / "results"
+COND = {"raw": "그대로", "harm": "규격 통일", "aug": "증강(확률)", "aug_all": "증강(모든 표본)"}
+COMBOS = ["MKS", "MK", "MS", "KS", "M", "K"]
+TESTS = {"T1": ("T1_S", "S"), "T2": ("T2_K", "K"), "T3": ("T3_M", "M")}
+PERT = {"clean": "섭동 없음", "soxr_1pass_q16": "대역 끝 감쇠 1회", "lp_7000_q16": "7kHz 저역통과", "noise_-60dB": "잡음 −60 dBFS",
+        "noise_hi7k": "7kHz 위 잡음", "gain_-20dB": "음량 −20 dB", "mp3_64k": "MP3 64k", "zeros_dither": "디지털 무음 제거"}
+SYSTEM = {"melo_openvoice": "MeloTTS·OpenVoice", "seedvc": "SeedVC", "xtts": "XTTS"}
+
+
+def agg(v: pd.Series, digits: int = 1) -> str:
+    v = v.dropna()
+    if len(v) == 0:
+        return "—"
+    if len(v) == 1:
+        return f"{v.iloc[0]:.{digits}f}"
+    return f"{v.mean():.{digits}f} ± {v.std(ddof=1):.{digits}f}"
+
+
+def outside(combo: str, test: str) -> str:
+    return "†" if TESTS[test][1] not in combo else ""
+
+
+def order(df: pd.DataFrame) -> list[tuple]:
+    keys = df[["model", "combo", "condition"]].drop_duplicates()
+    keys["_c"] = keys.combo.map({c: i for i, c in enumerate(COMBOS)})
+    keys["_k"] = keys.condition.map({c: i for i, c in enumerate(COND)})
+    return [tuple(r) for r in keys.sort_values(["model", "_c", "_k"])[["model", "combo", "condition"]].itertuples(index=False)]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="", help="eval_e5.py 의 --out-tag")
+    ap.add_argument("--out", default="", help="쓸 파일 이름(paper/results 아래). 비우면 e5_tables{_tag}.md")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    tag = f"_{args.tag}" if args.tag else ""
+    ev = pd.read_csv(RESULTS / f"e5_eval{tag}.csv")
+    grp = pd.read_csv(RESULTS / f"e5_by_group{tag}.csv")
+    nat = pd.read_csv(RESULTS / f"e5_natural_sr{tag}.csv")
+    clean = ev[ev.cond == "clean"]
+    keys = order(ev)
+    seeds = ev.groupby(["model", "combo", "condition"]).seed.nunique()
+    md: list[str] = [f"# E5 표 ({'tag ' + args.tag if args.tag else '전체'})\n",
+                     f"실험 {ev.experiment.nunique()}개. 시드 수: {sorted(seeds.unique().tolist())}. "
+                     "†는 출처 밖 평가(평가셋의 짝이 학습 조합에 없다). 점수는 두 로짓의 차이고, 문턱값 0.5는 차 0이다.\n"]
+
+    def sel(d: pd.DataFrame, k: tuple) -> pd.DataFrame:
+        return d[(d.model == k[0]) & (d.combo == k[1]) & (d.condition == k[2])]
+
+    # 표 A, B
+    for name, rcol, fcol, title in (("A", "real_kept@0.5", "fake_kept@0.5", "문턱값 0.5"),
+                                    ("B", "real_kept@dev", "fake_kept@dev", "검증셋에서 정한 문턱값")):
+        md += [f"\n## 표 {name}. 진짜를 진짜로 / 가짜를 가짜로 판정한 비율 (%), {title}\n",
+               "| 모델 | 학습 조합 | 조건 | 검증 EER | " + " | ".join(f"{TESTS[t][0]}: 진짜 / 가짜 | {TESTS[t][0]} EER" for t in TESTS) + " |",
+               "|---|---|---|---:|" + "---:|---:|" * len(TESTS)]
+        for k in keys:
+            d = sel(clean, k)
+            cells = []
+            for t in TESTS:
+                dt = d[d.test == t]
+                mark = outside(k[1], t)
+                eer = agg(dt.eer) if len(dt) != 1 else f"{dt.eer.iloc[0]:.1f} [{dt.eer_lo.iloc[0]:.1f}, {dt.eer_hi.iloc[0]:.1f}]"
+                cells += [f"{mark}{agg(dt[rcol])} / {agg(dt[fcol])}", eer]
+            dev_eer = agg(d.drop_duplicates("experiment").dev_eer, 2)
+            md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | {dev_eer} | " + " | ".join(cells) + " |")
+
+    # 표 C: 계열별·화자별
+    md += ["\n## 표 C. 묶음별로 진짜로 판정한 비율 (%), 문턱값 0.5\n",
+           "가짜는 0, 진짜는 100이 정답이다. 범위는 묶음(합성기 계열 또는 화자)별 값의 최소~최대다.\n",
+           "| 모델 | 학습 조합 | 조건 | T1 MeloTTS·OpenVoice | T1 SeedVC | T1 진짜 | T2 XTTS | T2 진짜 (화자 범위) | T3 가짜 (계열 범위) | T3 진짜 (화자 범위) |",
+           "|---|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+
+    def one(d: pd.DataFrame, test: str, group: str) -> str:
+        return agg(d[(d.test == test) & (d.group == group)]["judged_real@0.5"])
+
+    def rng(d: pd.DataFrame, test: str, label: str) -> str:
+        v = d[(d.test == test) & (d.label == label)].groupby("group")["judged_real@0.5"].mean()
+        return "—" if v.empty else (f"{v.min():.1f}" if v.min() == v.max() else f"{v.min():.1f}~{v.max():.1f}")
+
+    for k in keys:
+        d = sel(grp, k)
+        t1_real = agg(d[(d.test == "T1") & (d.label == "real")].groupby("experiment").apply(
+            lambda g: np.average(g["judged_real@0.5"], weights=g.n), include_groups=False))
+        md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | {one(d, 'T1', 'sfmd:melo_openvoice')} | {one(d, 'T1', 'sfmd:seedvc')} | {t1_real} | "
+                  f"{one(d, 'T2', 'koaad:xtts')} | {rng(d, 'T2', 'real')} | {rng(d, 'T3', 'fake')} | {rng(d, 'T3', 'real')} |")
+
+    # 표 D: 섭동
+    conds = [c for c in PERT if c in set(ev.cond)]
+    md += ["\n## 표 D. 섭동을 건 뒤 진짜를 진짜로 / 가짜를 가짜로 판정한 비율 (%), 문턱값 0.5\n",
+           "섭동은 진짜와 가짜에 똑같이 건다.\n"]
+    for t in TESTS:
+        md += [f"\n**{TESTS[t][0]}**\n", "| 모델 | 학습 조합 | 조건 | " + " | ".join(PERT[c] for c in conds) + " |", "|---|---|---|" + "---:|" * len(conds)]
+        for k in keys:
+            d = sel(ev, k)
+            d = d[d.test == t]
+            cells = [f"{d[d.cond == c]['real_kept@0.5'].mean():.0f} / {d[d.cond == c]['fake_kept@0.5'].mean():.0f}" for c in conds]
+            md.append(f"| {k[0]} | {outside(k[1], t)}{k[1]} | {COND[k[2]]} | " + " | ".join(cells) + " |")
+
+    # 표 E: 자연 실험
+    srs = sorted(nat.native_sr.unique())
+    md += ["\n## 표 E. 자연 실험: probe 화자의 진짜 음성을 진짜로 판정한 비율 (%), 문턱값 0.5\n",
+           "| 모델 | 학습 조합 | 조건 | " + " | ".join(f"원본 {s / 1000:g}kHz" for s in srs) + " | 최대 차 |", "|---|---|---|" + "---:|" * (len(srs) + 1)]
+    for k in keys:
+        d = sel(nat, k)
+        vals = [d[d.native_sr == s]["judged_real@0.5"] for s in srs]
+        spread = max(v.mean() for v in vals) - min(v.mean() for v in vals)
+        md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | " + " | ".join(agg(v) for v in vals) + f" | {spread:.1f} |")
+
+    # 표 F: 학습 곡선
+    md += ["\n## 표 F. 에포크별 검증 EER (%)\n", "굵은 칸이 고른 에포크다. 마지막 열은 에포크당 학습 시간의 중앙값이다.\n",
+           "| 실험 | " + " | ".join(str(i) for i in range(1, 11)) + " | 고른 에포크 | 에포크당(초) |", "|---|" + "---:|" * 12]
+    for name in ev.drop_duplicates("experiment").sort_values(["model", "combo", "condition", "seed"]).experiment:
+        logf, resf = E5 / "logs" / f"{name}.jsonl", E5 / "results" / f"{name}.json"
+        if not (logf.exists() and resf.exists()):
+            continue
+        ep = [json.loads(l) for l in logf.read_text(encoding="utf-8").splitlines()]
+        best = json.loads(resf.read_text(encoding="utf-8"))["best_epoch"]
+        cells = [f"**{100 * e['eer']:.2f}**" if i + 1 == best else f"{100 * e['eer']:.2f}" for i, e in enumerate(ep[:10])]
+        cells += ["—"] * (10 - len(cells))
+        md.append(f"| {name} | " + " | ".join(cells) + f" | {best} | {np.median([e['train_sec'] for e in ep]):.0f} |")
+
+    out = RESULTS / (args.out or f"e5_tables{tag}.md")
+    out.write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+    print(f"\nwrote {out}")
+
+
+if __name__ == "__main__":
+    main()
