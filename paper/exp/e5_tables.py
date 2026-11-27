@@ -4,7 +4,7 @@
   표 B  같은 것을 검증셋에서 정한 문턱값으로
   표 C  합성기 계열별·화자별로 진짜로 판정한 비율
   표 D  섭동별로 진짜를 진짜로 / 가짜를 가짜로 판정한 비율
-  표 E  자연 실험(같은 화자의 진짜 음성, 원본 샘플레이트만 다름)
+  표 E  자연 실험(같은 화자의 진짜 음성, 원본 샘플레이트가 다름). 표 E2 는 같은 것을 책별로 나눈 것
   표 F  에포크별 검증 EER
   표 G  같은 합성기 계열이 두 출처에 있는 경우(MeloTTS·OpenVoice, XTTS)의 판정
 
@@ -142,6 +142,30 @@ def main() -> None:
         vals = [d[d.native_sr == s]["judged_real@0.5"] for s in srs]
         spread = max(v.mean() for v in vals) - min(v.mean() for v in vals)
         md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | " + " | ".join(agg(v) for v in vals) + f" | {spread:.1f} |")
+
+    # 표 E2: 자연 실험을 책(녹음 묶음)별로. 원본 샘플레이트는 책에 따라 갈리므로 둘을 나눠 본다
+    probe_csv = E5 / "scores" / "P_natural_sr_sample.csv"
+    if probe_csv.exists():
+        probe = pd.read_csv(probe_csv, usecols=["file_path", "original_sr"])
+        probe["book"] = probe.file_path.str.extract(r"/([^/]+?)_\d+_f\d+\.wav$")[0]
+        cells_of = probe.groupby(["book", "original_sr"]).indices  # (책, 샘플레이트) → 행 번호
+        cols = sorted(cells_of, key=lambda c: (c[1], c[0]))
+        md += ["\n## 표 E2. 자연 실험을 책별로: 진짜로 판정한 비율 (%), 문턱값 0.5\n",
+               "probe 화자의 원본 샘플레이트는 책에 따라 갈린다. 같은 책에 두 샘플레이트가 있는 칸끼리 비교해야 샘플레이트만의 차이다.\n",
+               "| 모델 | 학습 조합 | 조건 | " + " | ".join(f"{b} {sr / 1000:g}kHz (n={len(cells_of[(b, sr)])})" for b, sr in cols) + " |",
+               "|---|---|---|" + "---:|" * len(cols)]
+        exps = ev.drop_duplicates("experiment").set_index("experiment")
+        for k in keys:
+            vals: dict[tuple, list[float]] = {c: [] for c in cols}
+            for name in exps[(exps.model == k[0]) & (exps.combo == k[1]) & (exps.condition == k[2])].index:
+                f = E5 / "scores" / f"{name}__P__clean.npz"
+                if not f.exists():
+                    continue
+                with np.load(f) as z:
+                    s = z["logit"]
+                for c in cols:
+                    vals[c].append(100 * float((s[cells_of[c]] >= 0).mean()))
+            md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | " + " | ".join(agg(pd.Series(vals[c], dtype=float)) for c in cols) + " |")
 
     # 표 F: 학습 곡선
     md += ["\n## 표 F. 에포크별 검증 EER (%)\n", "굵은 칸이 고른 에포크다. 마지막 열은 에포크당 학습 시간의 중앙값이다.\n",
