@@ -131,7 +131,8 @@ def main() -> None:
         thr = eer_threshold(dev_y, dev_s)
         meta = {"experiment": name, "model": summary["model"], "combo": summary["data_combo"],
                 "condition": "harm" if summary["config"].get("condition") is not None
-                else "aug" if summary["config"].get("format_aug") is not None else "raw",
+                else "raw" if summary["config"].get("format_aug") is None
+                else "aug_all" if summary["config"]["format_aug"].get("band", {}).get("prob") == 1.0 else "aug",
                 "seed": summary["seed"]}
         for t, d in tests.items():
             y = (d.label == "real").to_numpy().astype(int)

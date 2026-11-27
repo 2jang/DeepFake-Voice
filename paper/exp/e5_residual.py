@@ -11,6 +11,8 @@
          harm_-50     잡음만 −50 dBFS 로 키운 것 (잡음 수준의 영향)
          aug          무작위 규격 증강. 학습 표본에만 걸고 평가 표본은 그대로 둔다(E5 의 증강 조건과 같다).
                       증강이 규격 단서를 충분히 흔들면, 증강한 학습 표본으로 배운 분류기는 평가에서 맞히지 못한다
+         aug_all      같은 증강에서 대역 모양·음량·소음 바닥을 **모든** 학습 표본에 건 것(확률 1).
+                      aug 는 일부 표본을 그대로 두므로, 그 표본에 남은 단서의 영향을 가른다
   학습   v3 학습 조합(MKS, MK, MS, KS)에서 클래스당 1만 개
   평가   T1_S, T2_K, T3_M 전체
 
@@ -49,7 +51,8 @@ CONDS = {
     "band_level": {"dither_dbfs": None},
     "harm": {},
     "harm_-50": {"dither_dbfs": -50.0},
-    "aug": "format_aug",
+    "aug": ("format_aug", {}),
+    "aug_all": ("format_aug", {"band": {"prob": 1.0}, "level": {"prob": 1.0}, "floor": {"prob": 1.0}}),
 }
 SCALARS = ["rms_db", "peak_db", "p95_db", "floor_db", "dyn_db", "sil_ratio", "zero_ratio", "dc"]
 
@@ -68,7 +71,7 @@ def feats(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def work(args: tuple[str, list[str], list[int], list[bool]]) -> tuple[np.ndarray, np.ndarray]:
     cond, paths, gids, is_train = args
     cfg = CONDS[cond]
-    aug = FormatAugment() if cfg == "format_aug" else None
+    aug = FormatAugment(cfg[1]) if isinstance(cfg, tuple) else None
     sc = np.full((len(paths), len(SCALARS)), np.nan, dtype=np.float32)
     lt = np.full((len(paths), 257), np.nan, dtype=np.float32)
     for i, (p, gid, tr) in enumerate(zip(paths, gids, is_train)):
@@ -116,6 +119,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--per-class", type=int, default=10_000)
+    ap.add_argument("--conds", nargs="+", default=list(CONDS), help="이 조건만 다시 계산하고 나머지는 기존 표를 둔다")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     pd.set_option("display.width", 250)
@@ -146,7 +150,8 @@ def main() -> None:
             for j, c in enumerate(list(CONDS)[:z["scalars"].shape[1]]):
                 if not (CACHE / f"e5_residual_{c}.npz").exists():
                     np.savez(CACHE / f"e5_residual_{c}.npz", scalars=z["scalars"][:, j], ltas=z["ltas"][:, j])
-    per = [features_for(c, idx, args.workers) for c in CONDS]
+    conds = [c for c in CONDS if c in args.conds]
+    per = [features_for(c, idx, args.workers) for c in conds]
     S, L = np.stack([p[0] for p in per], axis=1), np.stack([p[1] for p in per], axis=1)
     ok = ~np.isnan(S[:, 0, 0])
     print(f"unreadable: {int((~ok).sum())}")
@@ -168,7 +173,7 @@ def main() -> None:
         }
 
     res, single = [], []
-    for j, cond in enumerate(CONDS):
+    for j, cond in enumerate(conds):
         for name, X in feature_sets(j).items():
             X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=-200.0)
             kinds = ["hgb"] if name in ("scalars (8)", "LTAS shape (257)", "everything", "LTAS shape < 6 kHz") else ["logreg"]
@@ -195,9 +200,16 @@ def main() -> None:
                 single.append({"cond": cond, "set": t, "feature": sname, "eer": min(e, 100 - e),
                                "higher_is": "real" if e < 50 else "fake"})
 
-    out = pd.DataFrame(res)
-    out.round(3).to_csv(RESULTS / "e5_residual_eer.csv", index=False, encoding="utf-8-sig")
-    pd.DataFrame(single).round(2).to_csv(RESULTS / "e5_residual_single.csv", index=False, encoding="utf-8-sig")
+    out, single = pd.DataFrame(res), pd.DataFrame(single)
+    for frame, fname in ((out, "e5_residual_eer.csv"), (single, "e5_residual_single.csv")):
+        if (RESULTS / fname).exists():      # 다시 계산하지 않은 조건은 기존 표에서 가져온다
+            old = pd.read_csv(RESULTS / fname)
+            frame = pd.concat([old[~old.cond.isin(conds)], frame], ignore_index=True)
+        frame["cond"] = pd.Categorical(frame.cond, categories=list(CONDS), ordered=True)
+        frame = frame.sort_values("cond", kind="stable")
+        frame.round(3).to_csv(RESULTS / fname, index=False, encoding="utf-8-sig")
+        if fname == "e5_residual_eer.csv":
+            out = frame
     out["col"] = out.train + "→" + out.test
     order = [f"{c}→{t}" for c in COMBOS for t in TESTS]
     piv = out.pivot_table(index=["features", "model", "cond"], columns="col", values="eer", sort=False)[order].round(1)

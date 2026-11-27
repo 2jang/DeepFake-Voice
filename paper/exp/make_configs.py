@@ -3,7 +3,8 @@
 조건
   raw    그대로 (기존 방식)
   harm   규격 통일: 대역 통과 60 Hz ~ 6.5 kHz, 음량 −23 dBFS, 백색 잡음 −60 dBFS. 학습·검증·평가 모두
-  aug    무작위 규격 증강: 학습만. 평가는 그대로
+  aug      무작위 규격 증강: 학습만. 평가는 그대로. 축마다 확률로 건다(일부 표본은 그대로 남는다)
+  aug_all  같은 증강에서 대역 모양·음량·소음 바닥을 모든 학습 표본에 건다(확률 1)
   (값은 scripts/03_train/audio_conditions.py 의 기본값. 여기서 바꾸면 설정 파일에 그대로 적힌다)
 
 이름: {모델}_{조합}_{조건}_s{시드}   예: lcnn_KS_harm_s0
@@ -27,6 +28,7 @@ CONDITIONS = {
     "harm": {"condition": {"name": "harmonize", "highpass_hz": 60, "lowpass_hz": 6500,
                            "rms_dbfs": -23.0, "dither_dbfs": -60.0}},
     "aug": {"format_aug": {}},  # 빈 dict: audio_conditions.FORMAT_AUG_DEFAULTS 를 쓴다
+    "aug_all": {"format_aug": {"band": {"prob": 1.0}, "level": {"prob": 1.0}, "floor": {"prob": 1.0}}},
 }
 
 
@@ -59,7 +61,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["lcnn"])
     ap.add_argument("--combos", nargs="+", default=["MKS", "MK", "MS", "KS"])
-    ap.add_argument("--conds", nargs="+", default=list(CONDITIONS))
+    ap.add_argument("--conds", nargs="+", default=["raw", "harm", "aug"], choices=list(CONDITIONS))
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--patience", type=int, default=5)
