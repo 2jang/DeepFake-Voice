@@ -204,6 +204,89 @@ def report(args: argparse.Namespace) -> None:
     print("진짜로 판정한 비율의 변화(%p). 열은 가린 대역의 아래 끝(Hz)")
     print(piv.round(0).astype(int).to_string())
     print(f"wrote {RESULTS / 'e9_band_occlusion.csv'}")
+    tags = args.fig_models or list(dict.fromkeys(d.kind + ":" + d.model))
+    figure(d, tags, FIGS / args.fig_name)
+
+
+MODEL_NAME = {  # 그림에 쓰는 이름(영어 원고용)
+    "old:lcnn": "LCNN, all three source pairs", "old:specrnet": "SpecRNet, all three source pairs",
+    "old:rawnet2": "RawNet2, all three source pairs", "old:aasist": "AASIST, all three source pairs",
+    "old:lcnn_c1": "LCNN, M-AILABS + MLAAD", "old:lcnn_c2": "LCNN, M-AILABS/CommonVoice + MLAAD/SpeechFake",
+    "old:lcnn_c3": "LCNN, AI Hub/CommonVoice + KoAAD/SpeechFake",
+}
+COND_NAME = {"raw": "unprocessed input", "harm": "harmonized input", "aug": "format augmentation", "aug_all": "format augmentation, every sample"}
+SET_NAME = {"oldT1": "T1  CommonVoice vs SpeechFake", "oldT2": "T2  AI Hub vs KoAAD", "oldT3": "T3  M-AILABS vs MLAAD",
+            "v3T1": "T1_S  CommonVoice vs SpeechFake", "v3T2": "T2_K  AI Hub vs KoAAD", "v3T3": "T3_M  M-AILABS vs MLAAD"}
+
+
+def model_name(tag: str) -> str:
+    if tag in MODEL_NAME:
+        return MODEL_NAME[tag]
+    kind, name = tag.split(":", 1)
+    parts = name.split("_")  # 예: lcnn_MKS_aug_all_s0
+    if kind == "e5" and len(parts) >= 4:
+        seed_at = next(i for i, x in enumerate(parts) if x.startswith("s") and x[1:].isdigit())
+        return f"{parts[0].upper()}, {parts[1]}, {COND_NAME.get('_'.join(parts[2:seed_at]), '_'.join(parts[2:seed_at]))}"
+    return name
+
+
+def figure(d: pd.DataFrame, tags: list[str], out: Path) -> None:
+    """모델(행) × 평가셋(열). 가로축은 가린 대역, 세로축은 진짜로 판정한 비율."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    import figstyle
+
+    figstyle.apply()
+    real_c, fake_c = figstyle.CAT[0], figstyle.CAT[1]
+    d = d.assign(tag=d.kind + ":" + d.model)
+    tags = [t for t in tags if t in set(d.tag)]
+    sets_of = {t: sorted(d[d.tag == t].set.unique()) for t in tags}
+    ncol = max(len(v) for v in sets_of.values())
+    leg_h = 0.24 * (5 if ncol == 1 else (3 if ncol == 2 else 2)) + 0.18
+    fig, axes = plt.subplots(len(tags), ncol, figsize=(3.55 * ncol + 0.4, 1.95 * len(tags) + 0.5 + leg_h), sharex=True, sharey=True, squeeze=False)
+    x = np.array([(lo + BAND_HZ / 2) / 1000 for lo, _ in BANDS])
+    for i, t in enumerate(tags):
+        for j in range(ncol):
+            ax = axes[i, j]
+            if j >= len(sets_of[t]):
+                ax.set_visible(False)
+                continue
+            part = d[(d.tag == t) & (d.set == sets_of[t][j])]
+            for label, col, mk in (("real", real_c, "o"), ("fake", fake_c, "s")):
+                base = part[(part.label == label) & (part.method == "clean")].judged_real.iloc[0]
+                ax.axhline(base, color=col, lw=0.9, alpha=0.45, zorder=1)
+                for method, ls in (("zero", "-"), ("shuffle", (0, (2.2, 2.2)))):
+                    y = part[(part.label == label) & (part.method == method)].sort_values("band_lo").judged_real.to_numpy()
+                    ax.plot(x, y, color=col, ls=ls, lw=1.6 if method == "zero" else 1.3,
+                            marker=mk if method == "zero" else None, ms=3.6, mec=figstyle.SURFACE, mew=0.6, zorder=3)
+            ax.set_ylim(-4, 104)
+            ax.set_yticks([0, 25, 50, 75, 100])
+            ax.set_xlim(0, 8)
+            ax.set_xticks(range(0, 9, 2))
+            if i == 0 or sets_of[t] != sets_of[tags[i - 1]]:
+                ax.set_title(SET_NAME.get(sets_of[t][j], sets_of[t][j]), fontsize=9.5)
+            if j == 0:
+                ax.set_ylabel("judged real (%)")
+                ax.text(0.0, 1.20 if (i == 0 or sets_of[t] != sets_of[tags[i - 1]]) else 1.06, model_name(t), transform=ax.transAxes,
+                        fontsize=9.5, fontweight="semibold", color=figstyle.INK, va="bottom", ha="left")
+    for ax in axes[-1]:
+        ax.set_xlabel("occluded band, centre frequency (kHz)")
+    handles = [Line2D([], [], color=real_c, marker="o", ms=4, lw=1.6, label="real speech, band emptied"),
+               Line2D([], [], color=real_c, ls=(0, (2.2, 2.2)), lw=1.3, label="real speech, band phase-scrambled"),
+               Line2D([], [], color=fake_c, marker="s", ms=4, lw=1.6, label="fake speech, band emptied"),
+               Line2D([], [], color=fake_c, ls=(0, (2.2, 2.2)), lw=1.3, label="fake speech, band phase-scrambled"),
+               Line2D([], [], color=figstyle.MUTED, lw=0.9, alpha=0.7, label="unmodified clips (thin horizontal lines)")]
+    leg_cols = 1 if ncol == 1 else (2 if ncol == 2 else 3)  # 그림 폭에 맞춰 범례를 접는다
+    leg_rows = -(-len(handles) // leg_cols)
+    fig.legend(handles=handles, loc="upper center", ncol=leg_cols, fontsize=8.5, bbox_to_anchor=(0.5, 1.0), columnspacing=1.6, handlelength=2.6)
+    fig.tight_layout(rect=(0, 0, 1, 1 - (0.24 * leg_rows + 0.18) / fig.get_figheight()), h_pad=2.2)
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    print(f"wrote {out}")
 
 
 def main() -> None:
@@ -214,7 +297,9 @@ def main() -> None:
     a.add_argument("--e5", nargs="*", default=[])
     a.add_argument("--sets", nargs="+", default=["T1", "T2", "T3"])
     a.add_argument("--per-class", type=int, default=500)
-    sub.add_parser("report")
+    r = sub.add_parser("report")
+    r.add_argument("--fig-models", nargs="*", default=[], help="그림에 넣을 모델(예: old:lcnn e5:lcnn_MKS_raw_s0). 비우면 전부")
+    r.add_argument("--fig-name", default="e9_band_occlusion.png")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     {"score": score, "report": report}[args.cmd](args)
