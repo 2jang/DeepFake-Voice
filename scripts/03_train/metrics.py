@@ -99,6 +99,21 @@ def compute_fpr_fnr_at_eer(labels: np.ndarray, scores: np.ndarray) -> dict[str, 
     return compute_fpr_fnr(labels, scores, threshold=eer_thr)
 
 
+def class_rates(labels: np.ndarray, scores: np.ndarray, threshold: float = 0.5) -> dict[str, float]:
+    """고정 문턱값에서의 클래스별 정답률.
+
+    EER 은 문턱값을 평가셋마다 다시 고르므로, 한쪽 클래스가 통째로 넘어가도 낮게 나올 수 있다.
+    그래서 미리 정한 문턱값(0.5, 또는 검증셋에서 고른 값)에서 진짜와 가짜를 각각 얼마나 맞히는지 함께 본다.
+
+      real_acc: 진짜를 진짜로 판정한 비율 (score >= threshold)
+      fake_acc: 가짜를 가짜로 판정한 비율 (score <  threshold)
+    """
+    real, fake = scores[labels == 1], scores[labels == 0]
+    real_acc = float((real >= threshold).mean()) if len(real) else float("nan")
+    fake_acc = float((fake < threshold).mean()) if len(fake) else float("nan")
+    return {"real_acc": real_acc, "fake_acc": fake_acc, "balanced_acc": (real_acc + fake_acc) / 2}
+
+
 def compute_accuracy(labels: np.ndarray, preds: np.ndarray) -> float:
     return float((labels == preds).mean())
 

@@ -1,0 +1,330 @@
+﻿check,item,value,ok
+A duplicate files,MKS/train,0,True
+A missing on disk,MKS/train,0,True
+B role is train,MKS/train,0,True
+C speaker recomputed from path,MKS/train,0,True
+E excluded material,MKS/train,0,True
+A duplicate files,MKS/train_full,0,True
+B role is train,MKS/train_full,0,True
+C speaker recomputed from path,MKS/train_full,0,True
+E excluded material,MKS/train_full,0,True
+A duplicate files,MKS/dev,0,True
+A missing on disk,MKS/dev,0,True
+B role is dev,MKS/dev,0,True
+C speaker recomputed from path,MKS/dev,0,True
+E excluded material,MKS/dev,0,True
+A duplicate files,MK/train,0,True
+A missing on disk,MK/train,0,True
+B role is train,MK/train,0,True
+C speaker recomputed from path,MK/train,0,True
+E excluded material,MK/train,0,True
+A duplicate files,MK/train_full,0,True
+B role is train,MK/train_full,0,True
+C speaker recomputed from path,MK/train_full,0,True
+E excluded material,MK/train_full,0,True
+A duplicate files,MK/dev,0,True
+A missing on disk,MK/dev,0,True
+B role is dev,MK/dev,0,True
+C speaker recomputed from path,MK/dev,0,True
+E excluded material,MK/dev,0,True
+A duplicate files,MS/train,0,True
+A missing on disk,MS/train,0,True
+B role is train,MS/train,0,True
+C speaker recomputed from path,MS/train,0,True
+E excluded material,MS/train,0,True
+A duplicate files,MS/train_full,0,True
+B role is train,MS/train_full,0,True
+C speaker recomputed from path,MS/train_full,0,True
+E excluded material,MS/train_full,0,True
+A duplicate files,MS/dev,0,True
+A missing on disk,MS/dev,0,True
+B role is dev,MS/dev,0,True
+C speaker recomputed from path,MS/dev,0,True
+E excluded material,MS/dev,0,True
+A duplicate files,KS/train,0,True
+A missing on disk,KS/train,0,True
+B role is train,KS/train,0,True
+C speaker recomputed from path,KS/train,0,True
+E excluded material,KS/train,0,True
+A duplicate files,KS/train_full,0,True
+B role is train,KS/train_full,0,True
+C speaker recomputed from path,KS/train_full,0,True
+E excluded material,KS/train_full,0,True
+A duplicate files,KS/dev,0,True
+A missing on disk,KS/dev,0,True
+B role is dev,KS/dev,0,True
+C speaker recomputed from path,KS/dev,0,True
+E excluded material,KS/dev,0,True
+A duplicate files,M/train,0,True
+A missing on disk,M/train,0,True
+B role is train,M/train,0,True
+C speaker recomputed from path,M/train,0,True
+E excluded material,M/train,0,True
+A duplicate files,M/train_full,0,True
+B role is train,M/train_full,0,True
+C speaker recomputed from path,M/train_full,0,True
+E excluded material,M/train_full,0,True
+A duplicate files,M/dev,0,True
+A missing on disk,M/dev,0,True
+B role is dev,M/dev,0,True
+C speaker recomputed from path,M/dev,0,True
+E excluded material,M/dev,0,True
+A duplicate files,K/train,0,True
+A missing on disk,K/train,0,True
+B role is train,K/train,0,True
+C speaker recomputed from path,K/train,0,True
+E excluded material,K/train,0,True
+A duplicate files,K/train_full,0,True
+B role is train,K/train_full,0,True
+C speaker recomputed from path,K/train_full,0,True
+E excluded material,K/train_full,0,True
+A duplicate files,K/dev,0,True
+A missing on disk,K/dev,0,True
+B role is dev,K/dev,0,True
+C speaker recomputed from path,K/dev,0,True
+E excluded material,K/dev,0,True
+A duplicate files,T1_S,0,True
+A missing on disk,T1_S,0,True
+B role is test,T1_S,0,True
+C speaker recomputed from path,T1_S,0,True
+E excluded material,T1_S,0,True
+A duplicate files,T2_K,0,True
+A missing on disk,T2_K,0,True
+B role is test,T2_K,0,True
+C speaker recomputed from path,T2_K,0,True
+E excluded material,T2_K,0,True
+A duplicate files,T3_M,0,True
+A missing on disk,T3_M,0,True
+B role is test,T3_M,0,True
+C speaker recomputed from path,T3_M,0,True
+E excluded material,T3_M,0,True
+A duplicate files,P_natural_sr,0,True
+A missing on disk,P_natural_sr,0,True
+B role is probe,P_natural_sr,0,True
+C speaker recomputed from path,P_natural_sr,0,True
+E excluded material,P_natural_sr,0,True
+D shared files,MKS/train vs T1_S,0,True
+D shared voices,MKS/train vs T1_S,0,True
+D shared systems,MKS/train vs T1_S,0,True
+D shared files,MKS/train vs T2_K,0,True
+D shared voices,MKS/train vs T2_K,0,True
+D shared systems,MKS/train vs T2_K,0,True
+D shared files,MKS/train vs T3_M,0,True
+D shared voices,MKS/train vs T3_M,0,True
+D shared systems,MKS/train vs T3_M,0,True
+D shared files,MKS/train vs P_natural_sr,0,True
+D shared voices,MKS/train vs P_natural_sr,0,True
+D shared files,MKS/train vs MKS/dev,0,True
+D shared voices,MKS/train vs MKS/dev,0,True
+D shared files,MKS/train_full vs T1_S,0,True
+D shared voices,MKS/train_full vs T1_S,0,True
+D shared systems,MKS/train_full vs T1_S,0,True
+D shared files,MKS/train_full vs T2_K,0,True
+D shared voices,MKS/train_full vs T2_K,0,True
+D shared systems,MKS/train_full vs T2_K,0,True
+D shared files,MKS/train_full vs T3_M,0,True
+D shared voices,MKS/train_full vs T3_M,0,True
+D shared systems,MKS/train_full vs T3_M,0,True
+D shared files,MKS/train_full vs P_natural_sr,0,True
+D shared voices,MKS/train_full vs P_natural_sr,0,True
+D shared files,MKS/train_full vs MKS/dev,0,True
+D shared voices,MKS/train_full vs MKS/dev,0,True
+D shared files,MKS/dev vs T1_S,0,True
+D shared voices,MKS/dev vs T1_S,0,True
+D shared systems,MKS/dev vs T1_S,0,True
+D shared files,MKS/dev vs T2_K,0,True
+D shared voices,MKS/dev vs T2_K,0,True
+D shared systems,MKS/dev vs T2_K,0,True
+D shared files,MKS/dev vs T3_M,0,True
+D shared voices,MKS/dev vs T3_M,0,True
+D shared systems,MKS/dev vs T3_M,0,True
+D shared files,MKS/dev vs P_natural_sr,0,True
+D shared voices,MKS/dev vs P_natural_sr,0,True
+D shared files,MK/train vs T1_S,0,True
+D shared voices,MK/train vs T1_S,0,True
+D shared systems,MK/train vs T1_S,0,True
+D shared files,MK/train vs T2_K,0,True
+D shared voices,MK/train vs T2_K,0,True
+D shared systems,MK/train vs T2_K,0,True
+D shared files,MK/train vs T3_M,0,True
+D shared voices,MK/train vs T3_M,0,True
+D shared systems,MK/train vs T3_M,0,True
+D shared files,MK/train vs P_natural_sr,0,True
+D shared voices,MK/train vs P_natural_sr,0,True
+D shared files,MK/train vs MK/dev,0,True
+D shared voices,MK/train vs MK/dev,0,True
+D shared files,MK/train_full vs T1_S,0,True
+D shared voices,MK/train_full vs T1_S,0,True
+D shared systems,MK/train_full vs T1_S,0,True
+D shared files,MK/train_full vs T2_K,0,True
+D shared voices,MK/train_full vs T2_K,0,True
+D shared systems,MK/train_full vs T2_K,0,True
+D shared files,MK/train_full vs T3_M,0,True
+D shared voices,MK/train_full vs T3_M,0,True
+D shared systems,MK/train_full vs T3_M,0,True
+D shared files,MK/train_full vs P_natural_sr,0,True
+D shared voices,MK/train_full vs P_natural_sr,0,True
+D shared files,MK/train_full vs MK/dev,0,True
+D shared voices,MK/train_full vs MK/dev,0,True
+D shared files,MK/dev vs T1_S,0,True
+D shared voices,MK/dev vs T1_S,0,True
+D shared systems,MK/dev vs T1_S,0,True
+D shared files,MK/dev vs T2_K,0,True
+D shared voices,MK/dev vs T2_K,0,True
+D shared systems,MK/dev vs T2_K,0,True
+D shared files,MK/dev vs T3_M,0,True
+D shared voices,MK/dev vs T3_M,0,True
+D shared systems,MK/dev vs T3_M,0,True
+D shared files,MK/dev vs P_natural_sr,0,True
+D shared voices,MK/dev vs P_natural_sr,0,True
+D shared files,MS/train vs T1_S,0,True
+D shared voices,MS/train vs T1_S,0,True
+D shared systems,MS/train vs T1_S,0,True
+D shared files,MS/train vs T2_K,0,True
+D shared voices,MS/train vs T2_K,0,True
+D shared systems,MS/train vs T2_K,0,True
+D shared files,MS/train vs T3_M,0,True
+D shared voices,MS/train vs T3_M,0,True
+D shared systems,MS/train vs T3_M,0,True
+D shared files,MS/train vs P_natural_sr,0,True
+D shared voices,MS/train vs P_natural_sr,0,True
+D shared files,MS/train vs MS/dev,0,True
+D shared voices,MS/train vs MS/dev,0,True
+D shared files,MS/train_full vs T1_S,0,True
+D shared voices,MS/train_full vs T1_S,0,True
+D shared systems,MS/train_full vs T1_S,0,True
+D shared files,MS/train_full vs T2_K,0,True
+D shared voices,MS/train_full vs T2_K,0,True
+D shared systems,MS/train_full vs T2_K,0,True
+D shared files,MS/train_full vs T3_M,0,True
+D shared voices,MS/train_full vs T3_M,0,True
+D shared systems,MS/train_full vs T3_M,0,True
+D shared files,MS/train_full vs P_natural_sr,0,True
+D shared voices,MS/train_full vs P_natural_sr,0,True
+D shared files,MS/train_full vs MS/dev,0,True
+D shared voices,MS/train_full vs MS/dev,0,True
+D shared files,MS/dev vs T1_S,0,True
+D shared voices,MS/dev vs T1_S,0,True
+D shared systems,MS/dev vs T1_S,0,True
+D shared files,MS/dev vs T2_K,0,True
+D shared voices,MS/dev vs T2_K,0,True
+D shared systems,MS/dev vs T2_K,0,True
+D shared files,MS/dev vs T3_M,0,True
+D shared voices,MS/dev vs T3_M,0,True
+D shared systems,MS/dev vs T3_M,0,True
+D shared files,MS/dev vs P_natural_sr,0,True
+D shared voices,MS/dev vs P_natural_sr,0,True
+D shared files,KS/train vs T1_S,0,True
+D shared voices,KS/train vs T1_S,0,True
+D shared systems,KS/train vs T1_S,0,True
+D shared files,KS/train vs T2_K,0,True
+D shared voices,KS/train vs T2_K,0,True
+D shared systems,KS/train vs T2_K,0,True
+D shared files,KS/train vs T3_M,0,True
+D shared voices,KS/train vs T3_M,0,True
+D shared systems,KS/train vs T3_M,0,True
+D shared files,KS/train vs P_natural_sr,0,True
+D shared voices,KS/train vs P_natural_sr,0,True
+D shared files,KS/train vs KS/dev,0,True
+D shared voices,KS/train vs KS/dev,0,True
+D shared files,KS/train_full vs T1_S,0,True
+D shared voices,KS/train_full vs T1_S,0,True
+D shared systems,KS/train_full vs T1_S,0,True
+D shared files,KS/train_full vs T2_K,0,True
+D shared voices,KS/train_full vs T2_K,0,True
+D shared systems,KS/train_full vs T2_K,0,True
+D shared files,KS/train_full vs T3_M,0,True
+D shared voices,KS/train_full vs T3_M,0,True
+D shared systems,KS/train_full vs T3_M,0,True
+D shared files,KS/train_full vs P_natural_sr,0,True
+D shared voices,KS/train_full vs P_natural_sr,0,True
+D shared files,KS/train_full vs KS/dev,0,True
+D shared voices,KS/train_full vs KS/dev,0,True
+D shared files,KS/dev vs T1_S,0,True
+D shared voices,KS/dev vs T1_S,0,True
+D shared systems,KS/dev vs T1_S,0,True
+D shared files,KS/dev vs T2_K,0,True
+D shared voices,KS/dev vs T2_K,0,True
+D shared systems,KS/dev vs T2_K,0,True
+D shared files,KS/dev vs T3_M,0,True
+D shared voices,KS/dev vs T3_M,0,True
+D shared systems,KS/dev vs T3_M,0,True
+D shared files,KS/dev vs P_natural_sr,0,True
+D shared voices,KS/dev vs P_natural_sr,0,True
+D shared files,M/train vs T1_S,0,True
+D shared voices,M/train vs T1_S,0,True
+D shared systems,M/train vs T1_S,0,True
+D shared files,M/train vs T2_K,0,True
+D shared voices,M/train vs T2_K,0,True
+D shared systems,M/train vs T2_K,0,True
+D shared files,M/train vs T3_M,0,True
+D shared voices,M/train vs T3_M,0,True
+D shared systems,M/train vs T3_M,0,True
+D shared files,M/train vs P_natural_sr,0,True
+D shared voices,M/train vs P_natural_sr,0,True
+D shared files,M/train vs M/dev,0,True
+D shared voices,M/train vs M/dev,0,True
+D shared files,M/train_full vs T1_S,0,True
+D shared voices,M/train_full vs T1_S,0,True
+D shared systems,M/train_full vs T1_S,0,True
+D shared files,M/train_full vs T2_K,0,True
+D shared voices,M/train_full vs T2_K,0,True
+D shared systems,M/train_full vs T2_K,0,True
+D shared files,M/train_full vs T3_M,0,True
+D shared voices,M/train_full vs T3_M,0,True
+D shared systems,M/train_full vs T3_M,0,True
+D shared files,M/train_full vs P_natural_sr,0,True
+D shared voices,M/train_full vs P_natural_sr,0,True
+D shared files,M/train_full vs M/dev,0,True
+D shared voices,M/train_full vs M/dev,0,True
+D shared files,M/dev vs T1_S,0,True
+D shared voices,M/dev vs T1_S,0,True
+D shared systems,M/dev vs T1_S,0,True
+D shared files,M/dev vs T2_K,0,True
+D shared voices,M/dev vs T2_K,0,True
+D shared systems,M/dev vs T2_K,0,True
+D shared files,M/dev vs T3_M,0,True
+D shared voices,M/dev vs T3_M,0,True
+D shared systems,M/dev vs T3_M,0,True
+D shared files,M/dev vs P_natural_sr,0,True
+D shared voices,M/dev vs P_natural_sr,0,True
+D shared files,K/train vs T1_S,0,True
+D shared voices,K/train vs T1_S,0,True
+D shared systems,K/train vs T1_S,0,True
+D shared files,K/train vs T2_K,0,True
+D shared voices,K/train vs T2_K,0,True
+D shared systems,K/train vs T2_K,0,True
+D shared files,K/train vs T3_M,0,True
+D shared voices,K/train vs T3_M,0,True
+D shared systems,K/train vs T3_M,0,True
+D shared files,K/train vs P_natural_sr,0,True
+D shared voices,K/train vs P_natural_sr,0,True
+D shared files,K/train vs K/dev,0,True
+D shared voices,K/train vs K/dev,0,True
+D shared files,K/train_full vs T1_S,0,True
+D shared voices,K/train_full vs T1_S,0,True
+D shared systems,K/train_full vs T1_S,0,True
+D shared files,K/train_full vs T2_K,0,True
+D shared voices,K/train_full vs T2_K,0,True
+D shared systems,K/train_full vs T2_K,0,True
+D shared files,K/train_full vs T3_M,0,True
+D shared voices,K/train_full vs T3_M,0,True
+D shared systems,K/train_full vs T3_M,0,True
+D shared files,K/train_full vs P_natural_sr,0,True
+D shared voices,K/train_full vs P_natural_sr,0,True
+D shared files,K/train_full vs K/dev,0,True
+D shared voices,K/train_full vs K/dev,0,True
+D shared files,K/dev vs T1_S,0,True
+D shared voices,K/dev vs T1_S,0,True
+D shared systems,K/dev vs T1_S,0,True
+D shared files,K/dev vs T2_K,0,True
+D shared voices,K/dev vs T2_K,0,True
+D shared systems,K/dev vs T2_K,0,True
+D shared files,K/dev vs T3_M,0,True
+D shared voices,K/dev vs T3_M,0,True
+D shared systems,K/dev vs T3_M,0,True
+D shared files,K/dev vs P_natural_sr,0,True
+D shared voices,K/dev vs P_natural_sr,0,True
+D shared voices,all train+dev roles vs all test+probe roles,0,True
+D shared systems,all train+dev roles vs all test roles,0,True
+E SeedVC converted from train/dev speech,test role,0,True

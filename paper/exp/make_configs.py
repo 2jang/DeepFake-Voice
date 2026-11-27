@@ -1,0 +1,84 @@
+"""E5 학습 설정을 만든다: 모델 × 학습 조합 × 입력 규격 조건 × 시드.
+
+조건
+  raw    그대로 (기존 방식)
+  harm   규격 통일: 대역 통과 60 Hz ~ 6.5 kHz, 음량 −23 dBFS, 백색 잡음 −60 dBFS. 학습·검증·평가 모두
+  aug    무작위 규격 증강: 학습만. 평가는 그대로
+  (값은 scripts/03_train/audio_conditions.py 의 기본값. 여기서 바꾸면 설정 파일에 그대로 적힌다)
+
+이름: {모델}_{조합}_{조건}_s{시드}   예: lcnn_KS_harm_s0
+출력: paper/exp/configs/*.yaml. 학습 결과는 experiments/e5/ 아래(gitignore 대상)에 쌓인다.
+
+실행 예
+  python paper/exp/make_configs.py                                   # 기본 묶음
+  python paper/exp/make_configs.py --models lcnn --combos KS --seeds 0 --epochs 5 --patience 5 --tag pilot
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import yaml
+
+OUT = Path(__file__).resolve().parent / "configs"
+BATCH = {"lcnn": 64, "specrnet": 64, "rawnet2": 64, "aasist": 16}
+CONDITIONS = {
+    "raw": {},
+    "harm": {"condition": {"name": "harmonize", "highpass_hz": 60, "lowpass_hz": 6500,
+                           "rms_dbfs": -23.0, "dither_dbfs": -60.0}},
+    "aug": {"format_aug": {}},  # 빈 dict: audio_conditions.FORMAT_AUG_DEFAULTS 를 쓴다
+}
+
+
+def make(model: str, combo: str, cond: str, seed: int, epochs: int, patience: int, tag: str,
+         full: bool, compile_: bool) -> dict:
+    name = f"{model}_{combo}_{cond}_s{seed}" + (f"_{tag}" if tag else "")
+    cfg = {
+        "experiment": name,
+        "data_combo": combo + ("_full" if full else ""),
+        "model": {"name": model},
+        "data": {
+            "train_manifest": f"manifests/v3/{combo}/{'train_full' if full else 'train'}.csv",
+            "dev_manifest": f"manifests/v3/{combo}/dev.csv",
+            "eval_manifests": {"T1": "manifests/v3/T1_S.csv", "T2": "manifests/v3/T2_K.csv",
+                               "T3": "manifests/v3/T3_M.csv"},
+            "num_samples": 64000,
+            "num_workers": 4,
+        },
+        "training": {"optimizer": "adam", "lr": 0.0001, "batch_size": BATCH[model], "epochs": epochs,
+                     "early_stopping_patience": patience, "weight_decay": 0.0001, "class_weights": [1.0, 1.0]},
+        "seed": seed,
+        "output_root": "experiments/e5",
+        "compile": compile_,
+    }
+    cfg.update(CONDITIONS[cond])
+    return cfg
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models", nargs="+", default=["lcnn"])
+    ap.add_argument("--combos", nargs="+", default=["MKS", "MK", "MS", "KS"])
+    ap.add_argument("--conds", nargs="+", default=list(CONDITIONS))
+    ap.add_argument("--seeds", nargs="+", type=int, default=[0])
+    ap.add_argument("--epochs", type=int, default=20)
+    ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--tag", default="", help="이름 끝에 붙일 표시(예: pilot)")
+    ap.add_argument("--full", action="store_true", help="축소판 대신 train_full.csv 로 학습")
+    ap.add_argument("--compile", action="store_true", help="torch.compile 을 켠다(Linux 임대 서버용)")
+    args = ap.parse_args()
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    for model in args.models:
+        for combo in args.combos:
+            for cond in args.conds:
+                for seed in args.seeds:
+                    cfg = make(model, combo, cond, seed, args.epochs, args.patience, args.tag, args.full, args.compile)
+                    path = OUT / f"{cfg['experiment']}.yaml"
+                    with open(path, "w", encoding="utf-8") as f:
+                        yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
+                    print(path.relative_to(OUT.parents[2]))
+
+
+if __name__ == "__main__":
+    main()

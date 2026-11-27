@@ -39,7 +39,7 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dataset import AudioDataset
-from metrics import compute_all
+from metrics import class_rates, compute_all, compute_eer_threshold
 from models import get_model
 from sota import SOTA
 
@@ -97,7 +97,8 @@ def evaluate(
     model: nn.Module,
     loader: DataLoader,
     device: torch.device,
-) -> dict[str, float]:
+    return_scores: bool = False,
+):
     model.eval()
     all_labels, all_scores = [], []
     for wav, label in tqdm(loader, desc="  Eval", leave=False, ncols=80):
@@ -110,7 +111,22 @@ def evaluate(
 
     labels = np.array(all_labels)
     scores = np.array(all_scores)
+    if return_scores:
+        return compute_all(labels, scores), labels, scores
     return compute_all(labels, scores)
+
+
+def git_commit() -> str:
+    """결과 파일에 남길 커밋. 커밋하지 않은 변경이 있으면 '+dirty' 를 붙인다. git 이 없으면 빈 문자열."""
+    here = Path(__file__).resolve().parent
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                              cwd=here, timeout=10).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True,
+                               text=True, cwd=here, timeout=30).stdout.strip()
+        return head + ("+dirty" if head and dirty else "")
+    except Exception:
+        return ""
 
 
 def measure_inference_time(
@@ -159,7 +175,8 @@ CONFIGS_DIR = Path(__file__).resolve().parent / "configs"
 ALL_CONFIGS = sorted(CONFIGS_DIR.glob("*.yaml"))
 
 
-def run_experiment(config_path: str, epochs_override: int | None, device_str: str, resume: bool = False) -> int:
+def run_experiment(config_path: str, epochs_override: int | None, device_str: str, resume: bool = False,
+                   no_compile: bool = False) -> int:
     with open(config_path) as f:
         cfg = yaml.safe_load(f)
 
@@ -197,8 +214,16 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
     print(f"{'='*60}")
 
     augment_config = cfg.get("augmentation", None)
-    train_ds = AudioDataset(cfg["data"]["train_manifest"], num_samples, is_train=True, seed=seed, augment_config=augment_config)
-    dev_ds = AudioDataset(cfg["data"]["dev_manifest"], num_samples, is_train=False, seed=seed)
+    # 입력 규격 조건(논문 E5). 설정에 없으면 None 이고 이전과 같이 동작한다.
+    condition = cfg.get("condition", None)      # 규격 통일: 학습·검증·평가 모두
+    format_aug = cfg.get("format_aug", None)    # 무작위 규격 증강: 학습만
+    if condition is not None:
+        print(f"  Condition (all splits): {condition}")
+    if format_aug is not None:
+        print(f"  Format augmentation (train only): {format_aug or 'defaults'}")
+    train_ds = AudioDataset(cfg["data"]["train_manifest"], num_samples, is_train=True, seed=seed,
+                            augment_config=augment_config, condition=condition, format_aug=format_aug)
+    dev_ds = AudioDataset(cfg["data"]["dev_manifest"], num_samples, is_train=False, seed=seed, condition=condition)
 
     persistent = num_workers > 0
     prefetch = 4 if num_workers > 0 else None
@@ -221,10 +246,13 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"  Params: {n_params:,}")
 
+    use_compile = cfg.get("compile", True) and not no_compile
     if device.type == "cuda":
         from models.xlsr_head import _XLSRBase
         if isinstance(model, _XLSRBase):
             print(f"  torch.compile skipped (XLS-R frozen extractor — compile overhead too large)")
+        elif not use_compile:
+            print(f"  torch.compile disabled (--no-compile 또는 설정의 compile: false)")
         else:
             model = torch.compile(model)
             print(f"  torch.compile enabled (bf16 + tf32)")
@@ -255,10 +283,15 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
     print(f"\n  {'Epoch':>5}  {'Loss':>10}  {'EER':>8}  {'Acc':>8}  {'F1':>8}  {'AUC':>8}  {'Best':>5}")
     print(f"  {'-'*61}")
 
+    run_start = time.time()
+    epoch_secs: list[float] = []
     for epoch in range(start_epoch, max_epochs + 1):
+        t_epoch = time.time()
         train_loss = train_one_epoch(model, train_loader, optimizer, criterion, device, epoch)
+        train_sec = time.time() - t_epoch
         dev_metrics = evaluate(model, dev_loader, device)
         dev_eer = dev_metrics["eer"]
+        epoch_secs.append(time.time() - t_epoch)
 
         is_best = dev_eer < best_eer
         if is_best:
@@ -275,7 +308,8 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
         print(f"  {epoch:5d}  {train_loss:10.4f}  {dev_eer:8.4f}  {dev_metrics['accuracy']:8.4f}  {dev_metrics['f1']:8.4f}  {dev_metrics['auc']:8.4f}  {mark:>5}")
 
         with open(log_path, "a") as f:
-            json.dump({"epoch": epoch, "train_loss": train_loss, **dev_metrics}, f)
+            json.dump({"epoch": epoch, "train_loss": train_loss, **dev_metrics,
+                       "train_sec": round(train_sec, 1), "epoch_sec": round(epoch_secs[-1], 1)}, f)
             f.write("\n")
 
         writer.add_scalar("Loss/train", train_loss, epoch)
@@ -311,6 +345,26 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
 
     model.load_state_dict(torch.load(ckpt_dir / f"{experiment_name}_best.pt", weights_only=True))
 
+    # 검증셋에서 문턱값을 정한다(EER 지점). 평가셋에는 이 값을 그대로 쓴다.
+    score_dir = out_root / "scores"
+    score_dir.mkdir(parents=True, exist_ok=True)
+    dev_m, dev_labels, dev_scores = evaluate(model, dev_loader, device, return_scores=True)
+    dev_thr = compute_eer_threshold(dev_labels, dev_scores)
+    np.savez_compressed(score_dir / f"{experiment_name}__dev.npz", scores=dev_scores.astype(np.float32),
+                        labels=dev_labels.astype(np.int8))
+    print(f"  Dev threshold (EER point): {dev_thr:.4f}")
+    summary = {
+        "experiment": experiment_name, "model": cfg["model"]["name"], "data_combo": cfg.get("data_combo", ""),
+        "seed": seed, "config_path": str(config_path), "config": cfg, "git_commit": git_commit(),
+        "finished": datetime.now().isoformat(timespec="seconds"),
+        "params": n_params, "epochs_run": len(epoch_secs), "best_epoch": best_epoch, "best_dev_eer": best_eer,
+        "train_seconds": round(time.time() - run_start, 1),
+        "epoch_seconds_mean": round(float(np.mean(epoch_secs)), 1) if epoch_secs else None,
+        "train_samples": len(train_ds), "dev_threshold": dev_thr,
+        "dev": {**dev_m, **{f"{k}@0.5": v for k, v in class_rates(dev_labels, dev_scores, 0.5).items()}},
+        "eval": {},
+    }
+
     results_row = {
         "experiment": experiment_name,
         "model": cfg["model"]["name"],
@@ -324,10 +378,18 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
         if not Path(eval_path).exists():
             print(f"    {eval_name}: manifest not found ({eval_path})")
             continue
-        eval_ds = AudioDataset(eval_path, num_samples, is_train=False, seed=seed)
+        eval_ds = AudioDataset(eval_path, num_samples, is_train=False, seed=seed, condition=condition)
         eval_loader = DataLoader(eval_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
-        m = evaluate(model, eval_loader, device)
+        m, e_labels, e_scores = evaluate(model, eval_loader, device, return_scores=True)
         print(f"    {eval_name:5s}  EER={m['eer']:.4f}  minDCF={m['mindcf']:.4f}  Acc={m['accuracy']:.4f}  F1={m['f1']:.4f}  AUC={m['auc']:.4f}  FPR={m['fpr']:.4f}  FNR={m['fnr']:.4f}  FPR@EER={m['fpr_eer']:.4f}  FNR@EER={m['fnr_eer']:.4f}")
+        # 고정 문턱값(0.5, 검증셋에서 정한 값)에서의 클래스별 정답률
+        r05, rdev = class_rates(e_labels, e_scores, 0.5), class_rates(e_labels, e_scores, dev_thr)
+        print(f"           real/fake kept @0.5 = {r05['real_acc']:.3f}/{r05['fake_acc']:.3f}   "
+              f"@dev-thr = {rdev['real_acc']:.3f}/{rdev['fake_acc']:.3f}")
+        summary["eval"][eval_name] = {**m, **{f"{k}@0.5": v for k, v in r05.items()},
+                                      **{f"{k}@dev": v for k, v in rdev.items()}, "n": int(len(e_labels))}
+        np.savez_compressed(score_dir / f"{experiment_name}__{eval_name}.npz", scores=e_scores.astype(np.float32),
+                            labels=e_labels.astype(np.int8))
         for metric_name, metric_val in m.items():
             results_row[f"{eval_name}_{metric_name}"] = f"{metric_val:.6f}"
         writer.add_scalar(f"Eval_{eval_name}/eer", m["eer"], 0)
@@ -382,6 +444,15 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
 
     print(f"\n  Results appended to {results_csv}")
 
+    # 실험 하나의 설정·시드·커밋·지표를 한 파일로 남긴다 (results.csv 의 열은 건드리지 않는다)
+    json_dir = out_root / "results"
+    json_dir.mkdir(parents=True, exist_ok=True)
+    summary["efficiency"] = {"inference_ms": inf_ms, "throughput_sps": throughput, "model_mb": model_mb,
+                             "flops_m": flops / 1e6, "peak_mem_mb": peak_mem_mb}
+    with open(json_dir / f"{experiment_name}.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1)
+    print(f"  Summary written to {json_dir / (experiment_name + '.json')}")
+
     # --- SOTA comparison ---
     model_name = cfg["model"]["name"].lower()
     if model_name in SOTA:
@@ -416,6 +487,8 @@ def main() -> int:
     parser.add_argument("--device", default="auto", help="cuda / cpu / auto")
     parser.add_argument("--tb-port", type=int, default=6006, help="TensorBoard port (0 to disable)")
     parser.add_argument("--resume", action="store_true", help="Resume interrupted training")
+    parser.add_argument("--no-compile", action="store_true",
+                        help="torch.compile 을 끈다 (짧은 실험이나 컴파일이 안 되는 환경)")
     parser.add_argument("--force", action="store_true",
                         help="--all에서 이미 완료된 실험도 강제 재학습 (기본은 건너뜀)")
     parser.add_argument("--phase4", nargs="*", default=None, metavar="SUBSET",
@@ -474,11 +547,11 @@ def main() -> int:
             print(f"\n{'#'*60}")
             print(f"  [{i}/{len(configs)}] {cfg_path.stem}")
             print(f"{'#'*60}")
-            run_experiment(str(cfg_path), args.epochs, args.device, args.resume)
+            run_experiment(str(cfg_path), args.epochs, args.device, args.resume, args.no_compile)
         print(f"\n{len(configs)}개 실험 완료.")
         return 0
     elif args.config:
-        return run_experiment(args.config, args.epochs, args.device, args.resume)
+        return run_experiment(args.config, args.epochs, args.device, args.resume, args.no_compile)
     else:
         parser.print_help()
         return 1
