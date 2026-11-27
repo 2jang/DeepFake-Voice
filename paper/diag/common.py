@@ -54,19 +54,29 @@ def source_group(dataset: str, label: str, language: str, tts_type: str) -> str:
 
 
 def eer_fast(y: np.ndarray, s: np.ndarray) -> float:
-    """정렬 기반 EER (0~1). y: 1=real, s: 클수록 real. 부트스트랩용."""
+    """정렬 기반 EER (0~1). y: 1=real, s: 클수록 real. 부트스트랩용.
+
+    metrics.compute_eer 와 같은 정의다: 점수가 같은 표본은 한 묶음으로 넘기고(문턱값은 묶음 사이에만 둘 수 있다),
+    ROC 의 이웃한 두 점을 직선으로 이어 FNR = FPR 인 지점을 찾는다.
+
+    2주차에 고쳤다. 이전 구현은 동점 묶음 안의 표본을 하나씩 넘겼다. 모델 출력이 0 이나 1 로 포화해 동점이
+    많고, 표본이 라벨 순서로 놓여 있으면(부트스트랩 표본이 그렇다) EER 이 실제보다 낮게 나왔다.
+    """
     order = np.argsort(-s, kind="stable")
-    y = y[order]
+    y, s = y[order], s[order]
     n_pos = y.sum()
     n_neg = len(y) - n_pos
     if n_pos == 0 or n_neg == 0:
         return float("nan")
-    tp = np.cumsum(y)
-    fp = np.cumsum(1 - y)
-    fnr = np.concatenate([[1.0], 1 - tp / n_pos])
-    fpr = np.concatenate([[0.0], fp / n_neg])
-    i = int(np.argmin(np.abs(fnr - fpr)))
-    return float((fnr[i] + fpr[i]) / 2)
+    last = np.r_[s[1:] != s[:-1], True]            # 동점 묶음의 마지막 위치
+    fnr = np.r_[1.0, 1 - np.cumsum(y)[last] / n_pos]
+    fpr = np.r_[0.0, np.cumsum(1 - y)[last] / n_neg]
+    d = fnr - fpr                                  # 1 에서 -1 로 내려간다
+    i = int(np.argmax(d <= 0))
+    if d[i] == 0:
+        return float(fnr[i])
+    t = d[i - 1] / (d[i - 1] - d[i])
+    return float(fnr[i - 1] + t * (fnr[i] - fnr[i - 1]))
 
 
 def eer(y: np.ndarray, s: np.ndarray) -> float:

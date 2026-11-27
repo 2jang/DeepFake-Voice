@@ -6,6 +6,10 @@
   2. 자연 실험(P_natural_sr): 같은 화자의 진짜 음성을 원본 샘플레이트별로 얼마나 진짜로 판정하는가
   3. 섭동 없는 조건에서 합성기별·화자별 정답률
 
+점수는 P(real) 이다. 학습 스크립트는 bf16 으로 softmax 를 계산해서 값이 0 과 1 에 몰리고 동점이 많다.
+여기서는 두 로짓의 차를 64비트 시그모이드에 넣어 계산한다(같은 값이지만 포화가 훨씬 덜하다).
+그래서 검증 문턱값도 여기서 같은 방식으로 다시 구한다(검증셋의 EER 지점).
+
 점수는 experiments/e5/scores/ 에 쌓이고 이어 돌릴 수 있다.
 출력: paper/results/e5_eval.csv, e5_natural_sr.csv, e5_by_group.csv (실험 이름이 행에 들어간다)
 
@@ -24,7 +28,7 @@ import numpy as np
 import pandas as pd
 import torch
 from torch.nn.modules.utils import consume_prefix_in_state_dict_if_present
-from torch.utils.data import DataLoader
+from torch.utils.data import ConcatDataset, DataLoader
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "03_train"))
@@ -55,25 +59,43 @@ def load_model(summary: dict) -> torch.nn.Module:
 
 
 @torch.no_grad()
-def scores_for(model, summary: dict, manifest: Path, cond: str, workers: int) -> np.ndarray:
+def score_all(model, summary: dict, jobs: dict[str, tuple[Path, str]], workers: int) -> None:
+    """jobs: 저장 이름 → (manifest, 섭동). 아직 저장되지 않은 것만 계산한다.
+
+    평가셋 × 섭동을 하나의 데이터 로더로 이어 붙여 돌린다. Windows 에서는 로더를 만들 때마다
+    워커를 새로 띄우는 데 수십 초가 들기 때문에, 조합마다 로더를 따로 만들면 대부분의 시간이 거기에 든다.
+    """
     cfg = summary["config"]
-    ds = AudioDataset(manifest, cfg["data"]["num_samples"], is_train=False,
-                      condition=cfg.get("condition"), pre_transform=perturb.get(cond))
-    dl = DataLoader(ds, batch_size=BATCH[cfg["model"]["name"]], shuffle=False, num_workers=workers)
+    todo = {k: v for k, v in jobs.items() if not (E5 / "scores" / f"{k}.npz").exists()}
+    if not todo:
+        return
+    parts = [AudioDataset(m, cfg["data"]["num_samples"], is_train=False, condition=cfg.get("condition"),
+                          pre_transform=perturb.get(c)) for m, c in todo.values()]
+    dl = DataLoader(ConcatDataset(parts), batch_size=BATCH[cfg["model"]["name"]], shuffle=False, num_workers=workers)
     out = []
     for wav, _ in dl:
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(dev.type == "cuda")):
             logits = model(wav.to(dev))
-        out.append(torch.softmax(logits.float(), dim=1)[:, 1].cpu().numpy())
-    return np.concatenate(out).astype(np.float32)
+        z = logits.float()
+        out.append(torch.sigmoid((z[:, 1] - z[:, 0]).double()).cpu().numpy())  # = softmax 의 P(real)
+    scores = np.concatenate(out)
+    ends = np.cumsum([len(p) for p in parts])
+    for key, lo, hi in zip(todo, np.r_[0, ends[:-1]], ends):
+        np.savez_compressed(E5 / "scores" / f"{key}.npz", scores=scores[lo:hi])
 
 
-def cached(path: Path, fn) -> np.ndarray:
-    if path.exists():
-        return np.load(path)["scores"]
-    s = fn()
-    np.savez_compressed(path, scores=s)
-    return s
+def load_scores(key: str) -> np.ndarray:
+    return np.load(E5 / "scores" / f"{key}.npz")["scores"]
+
+
+def eer_threshold(y: np.ndarray, s: np.ndarray) -> float:
+    """FNR 과 FPR 이 가장 가까워지는 문턱값(점수 >= 문턱값이면 진짜). 동점은 한 묶음으로 본다."""
+    order = np.argsort(-s, kind="stable")
+    ys, ss = y[order], s[order]
+    last = np.r_[ss[1:] != ss[:-1], True]
+    fnr = 1 - np.cumsum(ys)[last] / ys.sum()
+    fpr = np.cumsum(1 - ys)[last] / (len(ys) - ys.sum())
+    return float(ss[last][int(np.argmin(np.abs(fnr - fpr)))])
 
 
 def main() -> None:
@@ -99,8 +121,14 @@ def main() -> None:
     rows, nat, grp = [], [], []
     for name in names:
         summary = json.loads((E5 / "results" / f"{name}.json").read_text(encoding="utf-8"))
-        thr = summary["dev_threshold"]
         model = load_model(summary)
+        dev_manifest = ROOT / summary["config"]["data"]["dev_manifest"]
+        dev_y = (pd.read_csv(dev_manifest, usecols=["label"]).label == "real").to_numpy().astype(int)
+        jobs = {f"{name}__dev__clean": (dev_manifest, "clean"), f"{name}__P__clean": (probe_path, "clean")}
+        jobs.update({f"{name}__{t}__{c}": (ROOT / TESTS[t], c) for t in TESTS for c in args.conds})
+        score_all(model, summary, jobs, args.workers)
+        dev_s = load_scores(f"{name}__dev__clean")
+        thr = eer_threshold(dev_y, dev_s)
         meta = {"experiment": name, "model": summary["model"], "combo": summary["data_combo"],
                 "condition": "harm" if summary["config"].get("condition") is not None
                 else "aug" if summary["config"].get("format_aug") is not None else "raw",
@@ -108,11 +136,11 @@ def main() -> None:
         for t, d in tests.items():
             y = (d.label == "real").to_numpy().astype(int)
             for cond in args.conds:
-                s = cached(E5 / "scores" / f"{name}__{t}__{cond}.npz",
-                           lambda: scores_for(model, summary, ROOT / TESTS[t], cond, args.workers))
+                s = load_scores(f"{name}__{t}__{cond}")
                 lo, hi = bootstrap_ci(y, s, args.boot) if args.boot else (np.nan, np.nan)
                 r05, rdv = class_rates(y, s, 0.5), class_rates(y, s, thr)
-                rows.append({**meta, "test": t, "cond": cond, "n": len(y),
+                rows.append({**meta, "dev_eer": 100 * eer_fast(dev_y, dev_s), "dev_thr": thr,
+                             "test": t, "cond": cond, "n": len(y),
                              "eer": 100 * eer_fast(y, s), "eer_lo": 100 * lo, "eer_hi": 100 * hi,
                              "real_kept@0.5": 100 * r05["real_acc"], "fake_kept@0.5": 100 * r05["fake_acc"],
                              "real_kept@dev": 100 * rdv["real_acc"], "fake_kept@dev": 100 * rdv["fake_acc"]})
@@ -127,8 +155,7 @@ def main() -> None:
                                     "judged_real@dev": 100 * float((s[mk] >= thr).mean()),
                                     "median_score": float(np.median(s[mk]))})
         # 자연 실험: 같은 화자의 진짜 음성, 원본 샘플레이트만 다름
-        s = cached(E5 / "scores" / f"{name}__P__clean.npz",
-                   lambda: scores_for(model, summary, probe_path, "clean", args.workers))
+        s = load_scores(f"{name}__P__clean")
         for sr, idx in probe.reset_index(drop=True).groupby("original_sr").indices.items():
             nat.append({**meta, "native_sr": int(sr), "n": len(idx),
                         "judged_real@0.5": 100 * float((s[idx] >= 0.5).mean()),
