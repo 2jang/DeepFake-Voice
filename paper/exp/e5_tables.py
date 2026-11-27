@@ -6,6 +6,7 @@
   표 D  섭동별로 진짜를 진짜로 / 가짜를 가짜로 판정한 비율
   표 E  자연 실험(같은 화자의 진짜 음성, 원본 샘플레이트만 다름)
   표 F  에포크별 검증 EER
+  표 G  같은 합성기 계열이 두 출처에 있는 경우(MeloTTS·OpenVoice, XTTS)의 판정
 
 시드가 여럿이면 평균 ± 표준편차를 적는다. 하나면 값(과 EER 의 95% 구간)을 적는다.
 평가셋의 짝이 학습 조합에 없으면 출처 밖 평가다(MK → T1, MS → T2, KS → T3). 표에서 † 로 표시한다.
@@ -109,6 +110,16 @@ def main() -> None:
             lambda g: np.average(g["judged_real@0.5"], weights=g.n), include_groups=False))
         md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | {one(d, 'T1', 'sfmd:melo_openvoice')} | {one(d, 'T1', 'sfmd:seedvc')} | {t1_real} | "
                   f"{one(d, 'T2', 'koaad:xtts')} | {rng(d, 'T2', 'real')} | {rng(d, 'T3', 'fake')} | {rng(d, 'T3', 'real')} |")
+
+    # 표 G: 같은 합성기 계열이 두 출처에 있는 경우
+    md += ["\n## 표 G. 같은 합성기 계열, 다른 출처: 가짜를 진짜로 판정한 비율 (%), 문턱값 0.5\n",
+           "두 계열 모두 어느 학습 조합에도 없다. 0이 정답이다. 출처에 따라 원본 규격이 다르다(SpeechFake 16kHz, KoAAD 24kHz, MLAAD 22.05kHz).\n",
+           "| 모델 | 학습 조합 | 조건 | MeloTTS·OpenVoice: SpeechFake (T1) | MeloTTS·OpenVoice: MLAAD (T3) | XTTS: KoAAD (T2) | XTTS: MLAAD (T3) |",
+           "|---|---|---|---:|---:|---:|---:|"]
+    for k in keys:
+        d = sel(grp, k)
+        md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | {one(d, 'T1', 'sfmd:melo_openvoice')} | {one(d, 'T3', 'mlaad:melo_openvoice')} | "
+                  f"{one(d, 'T2', 'koaad:xtts')} | {one(d, 'T3', 'mlaad:xtts')} |")
 
     # 표 D: 섭동
     conds = [c for c in PERT if c in set(ev.cond)]
