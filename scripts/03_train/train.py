@@ -99,21 +99,28 @@ def evaluate(
     device: torch.device,
     return_scores: bool = False,
 ):
+    """점수는 두 로짓의 차(진짜 − 가짜)다. P(real) = sigmoid(차) 이고, 문턱값 0.5 는 차 0 이다.
+
+    softmax 확률을 점수로 쓰면 bf16 에서 1.0 으로 포화해 동점이 된다(E5 시험 학습에서 평가셋 점수의
+    31~99% 가 정확히 1.0 이었다). 동점이 많으면 EER 이 50% 쪽으로 쏠린다. 그래서 차를 그대로 쓴다.
+    지표는 순위와 문턱값 0 으로 계산하므로 뜻은 그대로다.
+    """
     model.eval()
     all_labels, all_scores = [], []
     for wav, label in tqdm(loader, desc="  Eval", leave=False, ncols=80):
         wav = wav.to(device)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda")):
             logits = model(wav)
-        probs = torch.softmax(logits, dim=1)[:, 1].cpu().float().numpy()
-        all_scores.extend(probs)
-        all_labels.extend(label.numpy())
+        z = logits.float()
+        all_scores.append((z[:, 1] - z[:, 0]).double().cpu().numpy())
+        all_labels.append(label.numpy())
 
-    labels = np.array(all_labels)
-    scores = np.array(all_scores)
+    labels = np.concatenate(all_labels)
+    scores = np.concatenate(all_scores)
+    metrics = compute_all(labels, scores, threshold=0.0)
     if return_scores:
-        return compute_all(labels, scores), labels, scores
-    return compute_all(labels, scores)
+        return metrics, labels, scores
+    return metrics
 
 
 def git_commit() -> str:
@@ -349,10 +356,11 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
     score_dir = out_root / "scores"
     score_dir.mkdir(parents=True, exist_ok=True)
     dev_m, dev_labels, dev_scores = evaluate(model, dev_loader, device, return_scores=True)
-    dev_thr = compute_eer_threshold(dev_labels, dev_scores)
-    np.savez_compressed(score_dir / f"{experiment_name}__dev.npz", scores=dev_scores.astype(np.float32),
+    dev_thr = compute_eer_threshold(dev_labels, dev_scores)  # 로짓 차
+    dev_thr_prob = float(1.0 / (1.0 + np.exp(-dev_thr)))
+    np.savez_compressed(score_dir / f"{experiment_name}__dev.npz", logit=dev_scores,
                         labels=dev_labels.astype(np.int8))
-    print(f"  Dev threshold (EER point): {dev_thr:.4f}")
+    print(f"  Dev threshold (EER point): logit {dev_thr:+.3f}  (P(real) {dev_thr_prob:.4f})")
     summary = {
         "experiment": experiment_name, "model": cfg["model"]["name"], "data_combo": cfg.get("data_combo", ""),
         "seed": seed, "config_path": str(config_path), "config": cfg, "git_commit": git_commit(),
@@ -360,8 +368,8 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
         "params": n_params, "epochs_run": len(epoch_secs), "best_epoch": best_epoch, "best_dev_eer": best_eer,
         "train_seconds": round(time.time() - run_start, 1),
         "epoch_seconds_mean": round(float(np.mean(epoch_secs)), 1) if epoch_secs else None,
-        "train_samples": len(train_ds), "dev_threshold": dev_thr,
-        "dev": {**dev_m, **{f"{k}@0.5": v for k, v in class_rates(dev_labels, dev_scores, 0.5).items()}},
+        "train_samples": len(train_ds), "dev_threshold": dev_thr_prob, "dev_threshold_logit": dev_thr,
+        "dev": {**dev_m, **{f"{k}@0.5": v for k, v in class_rates(dev_labels, dev_scores, 0.0).items()}},
         "eval": {},
     }
 
@@ -382,13 +390,13 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
         eval_loader = DataLoader(eval_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
         m, e_labels, e_scores = evaluate(model, eval_loader, device, return_scores=True)
         print(f"    {eval_name:5s}  EER={m['eer']:.4f}  minDCF={m['mindcf']:.4f}  Acc={m['accuracy']:.4f}  F1={m['f1']:.4f}  AUC={m['auc']:.4f}  FPR={m['fpr']:.4f}  FNR={m['fnr']:.4f}  FPR@EER={m['fpr_eer']:.4f}  FNR@EER={m['fnr_eer']:.4f}")
-        # 고정 문턱값(0.5, 검증셋에서 정한 값)에서의 클래스별 정답률
-        r05, rdev = class_rates(e_labels, e_scores, 0.5), class_rates(e_labels, e_scores, dev_thr)
+        # 고정 문턱값(0.5 = 로짓 차 0, 검증셋에서 정한 값)에서의 클래스별 정답률
+        r05, rdev = class_rates(e_labels, e_scores, 0.0), class_rates(e_labels, e_scores, dev_thr)
         print(f"           real/fake kept @0.5 = {r05['real_acc']:.3f}/{r05['fake_acc']:.3f}   "
               f"@dev-thr = {rdev['real_acc']:.3f}/{rdev['fake_acc']:.3f}")
         summary["eval"][eval_name] = {**m, **{f"{k}@0.5": v for k, v in r05.items()},
                                       **{f"{k}@dev": v for k, v in rdev.items()}, "n": int(len(e_labels))}
-        np.savez_compressed(score_dir / f"{experiment_name}__{eval_name}.npz", scores=e_scores.astype(np.float32),
+        np.savez_compressed(score_dir / f"{experiment_name}__{eval_name}.npz", logit=e_scores,
                             labels=e_labels.astype(np.int8))
         for metric_name, metric_val in m.items():
             results_row[f"{eval_name}_{metric_name}"] = f"{metric_val:.6f}"

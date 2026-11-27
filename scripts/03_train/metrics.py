@@ -118,15 +118,17 @@ def compute_accuracy(labels: np.ndarray, preds: np.ndarray) -> float:
     return float((labels == preds).mean())
 
 
-def compute_all(labels: np.ndarray, scores: np.ndarray) -> dict[str, float]:
+def compute_all(labels: np.ndarray, scores: np.ndarray, threshold: float = 0.5) -> dict[str, float]:
     """모든 평가 지표를 한 번에 계산하여 반환.
 
     FPR/FNR은 두 가지 기준으로 보고:
-      - fpr, fnr: threshold=0.5 (실용적 배포 기준)
+      - fpr, fnr: 고정 문턱값 (실용적 배포 기준)
       - fpr_eer, fnr_eer: EER threshold (학술 비교 기준)
+
+    threshold: 고정 문턱값. 점수가 P(real) 이면 0.5, 두 로짓의 차(진짜 − 가짜)이면 0.0 이다(같은 판정).
     """
-    preds = (scores >= 0.5).astype(int)
-    fpr_fnr_05 = compute_fpr_fnr(labels, scores, threshold=0.5)
+    preds = (scores >= threshold).astype(int)
+    fpr_fnr_05 = compute_fpr_fnr(labels, scores, threshold=threshold)
     fpr_fnr_eer = compute_fpr_fnr_at_eer(labels, scores)
     return {
         "eer": compute_eer(labels, scores),

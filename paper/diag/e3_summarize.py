@@ -1,5 +1,9 @@
 """E3 요약: 섭동별 EER 표(95% 부트스트랩 구간), 저역통과 곡선 그림, 전체 조건 히트맵.
 
+저장된 점수는 float32 확률이라 동점이 생긴다. 동점 때문에 EER 이 1%p 넘게 열려 있던 칸은
+e3_saturation.py --rescore 가 로짓 차로 다시 잰다. 그 결과(e3_saturation_check.csv)가 있으면 여기서 그 값을 쓴다
+(`rescored` 열이 True).
+
 출력: paper/results/e3_sensitivity_eer.csv, e3_sensitivity_summary.md,
       paper/figures/e3_lowpass_sweep.png, e3_heatmap.png
 실행: python paper/diag/e3_summarize.py [--boot 1000] [--recompute]
@@ -105,6 +109,15 @@ for tset in EVAL:
         rows.append({"set": tset, "model": model, "cond": cond, "eer": 100 * eer(y, s),
                      "ci_lo": 100 * lo, "ci_hi": 100 * hi, "n": len(y), "n_boot": args.boot})
 res = pd.DataFrame(rows)
+# 동점 때문에 EER 이 정해지지 않던 칸: 로짓 차로 다시 잰 값으로 바꾼다
+res["rescored"] = False
+sat_csv = RESULTS / "e3_saturation_check.csv"
+if sat_csv.exists():
+    fix = pd.read_csv(sat_csv)
+    for r in fix[fix.eer_logit.notna()].itertuples():
+        m = (res.set == r.test) & (res.model == r.model) & (res.cond == r.cond)
+        res.loc[m, ["eer", "ci_lo", "ci_hi"]] = [r.eer_logit, r.eer_logit_lo, r.eer_logit_hi]
+        res.loc[m, "rescored"] = True
 order = {k: i for i, (k, _, _) in enumerate(COND_INFO)}
 missing = sorted(set(res.cond) - set(order))
 assert not missing, f"COND_INFO 에 없는 조건: {missing}"
@@ -117,7 +130,9 @@ conds = [k for k, _, _ in COND_INFO if k in set(res.cond)]
 pd.set_option("display.width", 320, "display.max_columns", 60, "display.max_rows", 200)
 md = ["# E3 섭동 민감도 — EER (%)\n",
       "평가 클립의 진짜·가짜 **모두에** 같은 섭동을 건 값이다. 95% 부트스트랩 구간은 `e3_sensitivity_eer.csv` 에 있다.\n",
-      "`_q16` 은 섭동 뒤에 16비트로 다시 양자화한 것(실제 파일로 저장한 경우)이다.\n"]
+      "`_q16` 은 섭동 뒤에 16비트로 다시 양자화한 것(실제 파일로 저장한 경우)이다.\n",
+      f"동점 때문에 EER 이 1%p 넘게 열려 있던 {int(res.rescored.sum())}칸은 로짓 차로 다시 잰 값이다"
+      "(`e3_saturation_check.csv`, CSV 의 `rescored` 열).\n"]
 for tset in EVAL:
     d = res[res.set == tset]
     if d.empty:

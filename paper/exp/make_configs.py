@@ -10,9 +10,15 @@
 이름: {모델}_{조합}_{조건}_s{시드}   예: lcnn_KS_harm_s0
 출력: paper/exp/configs/*.yaml. 학습 결과는 experiments/e5/ 아래(gitignore 대상)에 쌓인다.
 
+학습량: 기본은 10에포크 고정이다(patience 를 에포크 수와 같게 둬서 조기 종료가 걸리지 않는다).
+  시험 학습에서 검증 EER 이 1에포크부터 1% 아래에서 오르내려 조기 종료가 사실상 무작위로 걸렸다.
+  조건 사이의 학습량을 같게 두려고 고정했다. 가중치는 검증 EER 이 가장 낮은 에포크의 것을 쓴다.
+
 실행 예
-  python paper/exp/make_configs.py                                   # 기본 묶음
-  python paper/exp/make_configs.py --models lcnn --combos KS --seeds 0 --epochs 5 --patience 5 --tag pilot
+  python paper/exp/make_configs.py                                   # LCNN, 조합 4개, 조건 4개, 시드 0
+  python paper/exp/make_configs.py --combos MKS MK MS                # 3주차 로컬 묶음(KS 는 시험 학습으로 끝남)
+  python paper/exp/make_configs.py --models lcnn --combos KS --seeds 0 --tag pilot
+  python paper/exp/make_configs.py --models lcnn specrnet rawnet2 aasist --seeds 0 1 2 --compile   # 임대 서버용
 """
 from __future__ import annotations
 
@@ -61,10 +67,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["lcnn"])
     ap.add_argument("--combos", nargs="+", default=["MKS", "MK", "MS", "KS"])
-    ap.add_argument("--conds", nargs="+", default=["raw", "harm", "aug"], choices=list(CONDITIONS))
+    ap.add_argument("--conds", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
-    ap.add_argument("--epochs", type=int, default=20)
-    ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--epochs", type=int, default=10)
+    ap.add_argument("--patience", type=int, default=10)
     ap.add_argument("--tag", default="", help="이름 끝에 붙일 표시(예: pilot)")
     ap.add_argument("--full", action="store_true", help="축소판 대신 train_full.csv 로 학습")
     ap.add_argument("--compile", action="store_true", help="torch.compile 을 켠다(Linux 임대 서버용)")

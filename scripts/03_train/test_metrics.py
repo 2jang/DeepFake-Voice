@@ -235,6 +235,29 @@ def test_compute_all_perfect():
     assert result["fnr"] < 0.01
 
 
+def test_compute_all_logit_threshold():
+    """점수를 로짓 차로 넘기고 문턱값 0 을 쓰면, 확률과 문턱값 0.5 를 쓴 것과 같은 지표가 나온다."""
+    rng = np.random.RandomState(0)
+    labels = np.array([1] * 500 + [0] * 500)
+    logit = np.concatenate([rng.normal(2, 2, 500), rng.normal(-2, 2, 500)])
+    prob = 1.0 / (1.0 + np.exp(-logit))
+    a, b = compute_all(labels, prob), compute_all(labels, logit, threshold=0.0)
+    for k in a:
+        assert abs(a[k] - b[k]) < 1e-9, f"{k}: {a[k]} vs {b[k]}"
+
+
+def test_logit_scores_avoid_saturation():
+    """확률은 1.0 으로 포화해 동점이 되고 EER 이 50% 쪽으로 쏠린다. 로짓 차는 순위를 그대로 지닌다."""
+    rng = np.random.RandomState(0)
+    labels = np.array([1] * 2000 + [0] * 2000)
+    # 두 클래스 모두 '진짜'로 확신하지만 순위는 갈린다(d' = 2, EER 약 16%)
+    logit = np.concatenate([rng.normal(60, 5, 2000), rng.normal(50, 5, 2000)])
+    prob = 1.0 / (1.0 + np.exp(-logit))
+    assert (prob == 1.0).mean() > 0.99
+    assert compute_eer(labels, prob) > 0.45, "포화한 확률의 EER 은 50% 근처여야 한다"
+    assert compute_eer(labels, logit) < 0.20, "로짓 차의 EER 은 순위를 반영해야 한다"
+
+
 # ---------------------------------------------------------------------------
 # 엣지 케이스
 # ---------------------------------------------------------------------------
