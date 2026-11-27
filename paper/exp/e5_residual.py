@@ -9,6 +9,8 @@
          band_level   대역 통과 + 음량 정규화
          harm         대역 통과 + 음량 정규화 + 백색 잡음 −60 dBFS (E5 의 규격 통일 조건)
          harm_-50     잡음만 −50 dBFS 로 키운 것 (잡음 수준의 영향)
+         aug          무작위 규격 증강. 학습 표본에만 걸고 평가 표본은 그대로 둔다(E5 의 증강 조건과 같다).
+                      증강이 규격 단서를 충분히 흔들면, 증강한 학습 표본으로 배운 분류기는 평가에서 맞히지 못한다
   학습   v3 학습 조합(MKS, MK, MS, KS)에서 클래스당 1만 개
   평가   T1_S, T2_K, T3_M 전체
 
@@ -33,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "03_train"))
 sys.path.insert(0, str(ROOT / "paper" / "diag"))
 
-from audio_conditions import harmonize  # noqa: E402
+from audio_conditions import FormatAugment, harmonize  # noqa: E402
 from common import eer_fast  # noqa: E402
 
 CACHE = ROOT / "experiments" / "paper_cache"
@@ -47,6 +49,7 @@ CONDS = {
     "band_level": {"dither_dbfs": None},
     "harm": {},
     "harm_-50": {"dither_dbfs": -50.0},
+    "aug": "format_aug",
 }
 SCALARS = ["rms_db", "peak_db", "p95_db", "floor_db", "dyn_db", "sil_ratio", "zero_ratio", "dc"]
 
@@ -62,23 +65,51 @@ def feats(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return sc, (10 * np.log10(p + 1e-14)).astype(np.float32)
 
 
-def work(args: tuple[list[str], list[int]]) -> tuple[np.ndarray, np.ndarray]:
-    paths, gids = args
-    sc = np.full((len(paths), len(CONDS), len(SCALARS)), np.nan, dtype=np.float32)
-    lt = np.full((len(paths), len(CONDS), 257), np.nan, dtype=np.float32)
-    for i, (p, gid) in enumerate(zip(paths, gids)):
+def work(args: tuple[str, list[str], list[int], list[bool]]) -> tuple[np.ndarray, np.ndarray]:
+    cond, paths, gids, is_train = args
+    cfg = CONDS[cond]
+    aug = FormatAugment() if cfg == "format_aug" else None
+    sc = np.full((len(paths), len(SCALARS)), np.nan, dtype=np.float32)
+    lt = np.full((len(paths), 257), np.nan, dtype=np.float32)
+    for i, (p, gid, tr) in enumerate(zip(paths, gids, is_train)):
         try:
             x, _ = sf.read(str(ROOT / p), dtype="float32")
             if x.ndim > 1:
                 x = x[:, 0]
             valid = min(len(x), N)
             x = x[(len(x) - N) // 2:][:N] if len(x) > N else np.pad(x, (0, N - len(x)))  # 평가와 같은 가운데 4초
-            for j, cfg in enumerate(CONDS.values()):
-                y = x if cfg is None else harmonize(x, cfg, np.random.default_rng([20261127, gid]), valid)
-                sc[i, j], lt[i, j] = feats(y)
+            rng = np.random.default_rng([20261127, gid])
+            if aug is not None:
+                y = aug(x, rng, valid) if tr else x      # 증강은 학습 표본에만
+            else:
+                y = x if cfg is None else harmonize(x, cfg, rng, valid)
+            sc[i], lt[i] = feats(y)
         except Exception:
             pass
     return sc, lt
+
+
+def features_for(cond: str, idx: pd.DataFrame, workers: int) -> tuple[np.ndarray, np.ndarray]:
+    """조건 하나의 특징. 조건마다 따로 저장해 두고, 표본이 같으면 다시 계산하지 않는다."""
+    cache = CACHE / f"e5_residual_{cond}.npz"
+    if cache.exists():
+        z = np.load(cache)
+        if len(z["scalars"]) == len(idx):
+            return z["scalars"], z["ltas"]
+    paths = idx.file_path.tolist()
+    is_train = idx[list(COMBOS)].any(axis=1).tolist()
+    chunks = [(cond, paths[i:i + 400], list(range(i, min(i + 400, len(paths)))), is_train[i:i + 400])
+              for i in range(0, len(paths), 400)]
+    t0, sc_all, lt_all = time.time(), [], []
+    with ProcessPoolExecutor(workers) as ex:
+        for k, (sc, lt) in enumerate(ex.map(work, chunks)):
+            sc_all.append(sc)
+            lt_all.append(lt)
+            if k % 50 == 0:
+                print(f"  [{cond}] {min((k + 1) * 400, len(paths)):>7,} / {len(paths):,} ({time.time() - t0:.0f}s)", flush=True)
+    S, L = np.concatenate(sc_all), np.concatenate(lt_all)
+    np.savez(cache, scalars=S, ltas=L)
+    return S, L
 
 
 def main() -> None:
@@ -107,23 +138,16 @@ def main() -> None:
     idx = rows.drop(columns="tag").drop_duplicates("file_path").set_index("file_path").join(member).reset_index()
     print(f"files: {len(idx):,} | " + " ".join(f"{t}={int(idx[t].sum()):,}" for t in (*COMBOS, *TESTS)), flush=True)
 
-    cache = CACHE / "e5_residual_feats.npz"
-    if cache.exists() and len(np.load(cache)["scalars"]) == len(idx):
-        z = np.load(cache)
-        S, L = z["scalars"], z["ltas"]
-    else:
-        paths = idx.file_path.tolist()
-        chunks = [(paths[i:i + 400], list(range(i, min(i + 400, len(paths))))) for i in range(0, len(paths), 400)]
-        t0, sc_all, lt_all = time.time(), [], []
-        with ProcessPoolExecutor(args.workers) as ex:
-            for k, (sc, lt) in enumerate(ex.map(work, chunks)):
-                sc_all.append(sc)
-                lt_all.append(lt)
-                if k % 40 == 0:
-                    print(f"  {min((k + 1) * 400, len(paths)):>7,} / {len(paths):,} ({time.time() - t0:.0f}s)", flush=True)
-        S, L = np.concatenate(sc_all), np.concatenate(lt_all)
-        np.savez(cache, scalars=S, ltas=L)
-        idx.to_parquet(CACHE / "e5_residual_index.parquet", index=False)
+    idx.to_parquet(CACHE / "e5_residual_index.parquet", index=False)
+    old_cache = CACHE / "e5_residual_feats.npz"   # 이전 형식(조건을 한 파일에 모은 것)이 있으면 나눠 둔다
+    if old_cache.exists():
+        z = np.load(old_cache)
+        if len(z["scalars"]) == len(idx):
+            for j, c in enumerate(list(CONDS)[:z["scalars"].shape[1]]):
+                if not (CACHE / f"e5_residual_{c}.npz").exists():
+                    np.savez(CACHE / f"e5_residual_{c}.npz", scalars=z["scalars"][:, j], ltas=z["ltas"][:, j])
+    per = [features_for(c, idx, args.workers) for c in CONDS]
+    S, L = np.stack([p[0] for p in per], axis=1), np.stack([p[1] for p in per], axis=1)
     ok = ~np.isnan(S[:, 0, 0])
     print(f"unreadable: {int((~ok).sum())}")
     y = (idx.label == "real").to_numpy().astype(int)
