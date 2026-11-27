@@ -308,6 +308,55 @@ def report(args: argparse.Namespace) -> None:
             continue
         print(f"\n== {name} (정답: {spec['label']}) — 진짜로 판정한 비율 %, 문턱값 0.5 ==")
         print(part.pivot_table(index=["kind", "model"], columns="path", values="judged_real@0.5", sort=False)[spec["paths"]].round(1).to_string())
+    (RESULTS / "e7_tables.md").write_text(markdown(d), encoding="utf-8")
+    print(f"\nwrote {RESULTS / 'e7_tables.md'}")
+
+
+OLD_LABEL = {"lcnn": "LCNN, C_all", "specrnet": "SpecRNet, C_all", "rawnet2": "RawNet2, C_all", "aasist": "AASIST, C_all",
+             "lcnn_c1": "LCNN, C1 (M)", "lcnn_c2": "LCNN, C2 (M+S)", "lcnn_c3": "LCNN, C3 (K+S)"}
+COND_LABEL = {"raw": "그대로", "harm": "규격 통일", "aug": "증강(확률)", "aug_all": "증강(모든 표본)"}
+PATH_LABEL = {
+    "aihub_real": {"std": "전처리대로 (44.1k→16k)", "via24k": "24k 거침", "mp3_24k": "24k MP3 32k 거침", "via22k": "22.05k 거침",
+                   "sharp": "대역 끝 채움", "loud": "음량 −16.6 dBFS", "sharp_loud": "대역 끝 채움 + 음량"},
+    "mlaad_fake": {"std": "전처리대로 (22.05k→16k)", "sharp": "대역 끝 채움"},
+    "mailabs_real": {"std": "그대로 (원래 16k)", "rt22k": "22.05k 왕복", "rt44k": "44.1k 왕복"},
+}
+SET_TITLE = {"aihub_real": "AI Hub 진짜 음성 (정답: 진짜, 100이 정답)", "mlaad_fake": "MLAAD 가짜 음성 (정답: 가짜, 0이 정답)",
+             "mailabs_real": "M-AILABS 진짜 음성 (정답: 진짜, 100이 정답)"}
+
+
+def model_label(kind: str, model: str) -> tuple[tuple, str]:
+    """(정렬 키, 표에 적을 이름)."""
+    import re
+
+    if kind == "old":
+        return (0, list(OLD_LABEL).index(model) if model in OLD_LABEL else 99, model), f"기존 {OLD_LABEL.get(model, model)}"
+    m = re.match(r"^(?P<arch>[a-z0-9]+)_(?P<combo>[A-Z]+)_(?P<cond>raw|harm|aug_all|aug)_s(?P<seed>\d+)", model)
+    if not m:
+        return (2, 0, model), model
+    combos, conds = ["MKS", "MK", "MS", "KS", "M", "K"], list(COND_LABEL)
+    key = (1, m["arch"], combos.index(m["combo"]) if m["combo"] in combos else 99, conds.index(m["cond"]), int(m["seed"]))
+    return key, f"{m['arch'].upper()} {m['combo']} {COND_LABEL[m['cond']]}" + (f" (시드 {m['seed']})" if m["seed"] != "0" else "")
+
+
+def markdown(d: pd.DataFrame) -> str:
+    """문서에 넣을 표. 묶음마다 모델 × 경로, 값은 진짜로 판정한 비율(%, 문턱값 0.5)."""
+    md = ["# E7 반사실 실험: 진짜로 판정한 비율 (%), 문턱값 0.5\n",
+          "같은 클립을 경로만 바꿔 다시 만든 것이다. 정답은 경로와 상관없이 같다.\n"]
+    models = sorted({(r.kind, r.model) for r in d.itertuples()}, key=lambda km: model_label(*km)[0])
+    for name, spec in SETS.items():
+        part = d[d.set == name]
+        if part.empty:
+            continue
+        paths = spec["paths"]
+        md += [f"\n## {SET_TITLE[name]}, 클립 {int(part.n.iloc[0]):,}개\n",
+               "| 모델 | " + " | ".join(PATH_LABEL[name][p] for p in paths) + " |", "|---|" + "---:|" * len(paths)]
+        for kind, model in models:
+            row = part[(part.kind == kind) & (part.model == model)].set_index("path")["judged_real@0.5"]
+            if row.empty:
+                continue
+            md.append(f"| {model_label(kind, model)[1]} | " + " | ".join(f"{row[p]:.1f}" for p in paths) + " |")
+    return "\n".join(md) + "\n"
 
 
 def main() -> None:
