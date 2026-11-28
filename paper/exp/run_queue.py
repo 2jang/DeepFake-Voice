@@ -5,10 +5,13 @@
   - 중간에 끊긴 실험은 이어서 돌린다(train.py --resume).
   - 실험마다 출력은 experiments/e5/run_logs/{이름}.log 에, 진행 상황은 queue_status.log 에 남긴다.
   - --eval 을 주면 끝난 뒤 표준 점검(eval_e5.py)을 돌린다.
+  - --eval-workers 로 표준 점검의 데이터 로더 워커 수를 넘긴다. 주지 않으면 eval_e5.py 의 기본값(6)이다.
+    학습의 워커 수는 설정 파일에 있다(make_configs.py --num-workers).
 
 실행 예
   python paper/exp/run_queue.py "lcnn_KS_*_s0_pilot" --eval --out-tag pilot
   python paper/exp/run_queue.py "lcnn_MKS_*_s0" "lcnn_KS_*_s0" --eval
+  python paper/exp/run_queue.py "*_s1" "*_s2" --eval --eval-workers 16      # 임대 서버용
 """
 from __future__ import annotations
 
@@ -38,7 +41,14 @@ def main() -> int:
     ap.add_argument("patterns", nargs="+", help="설정 이름 패턴(확장자 제외). 예: lcnn_KS_*_s0")
     ap.add_argument("--eval", action="store_true", help="끝난 뒤 eval_e5.py 를 돌린다")
     ap.add_argument("--out-tag", default="", help="eval_e5.py 출력 파일에 붙일 표시")
+    ap.add_argument("--eval-workers", type=int, default=None,
+                    help="표준 점검(eval_e5.py)의 데이터 로더 워커 수. 주지 않으면 eval_e5.py 의 기본값을 쓴다")
     args = ap.parse_args()
+    if args.eval_workers is not None:
+        if not args.eval:
+            ap.error("--eval-workers 는 --eval 과 함께 쓴다")
+        if args.eval_workers < 0:
+            ap.error("--eval-workers 는 0 이상이어야 한다")
     LOGS.mkdir(parents=True, exist_ok=True)
 
     names: list[str] = []
@@ -71,6 +81,8 @@ def main() -> int:
         cmd = [sys.executable, str(ROOT / "paper" / "exp" / "eval_e5.py"), "--exp", *done]
         if args.out_tag:
             cmd += ["--out-tag", args.out_tag]
+        if args.eval_workers is not None:
+            cmd += ["--workers", str(args.eval_workers)]
         with open(LOGS / f"eval_{args.out_tag or 'e5'}.log", "a", encoding="utf-8") as log:
             code = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT).returncode
         note(f"{'ok' if code == 0 else f'FAILED({code})'}: eval_e5 on {len(done)} experiments ({(time.time() - t0) / 60:.1f} min)")
