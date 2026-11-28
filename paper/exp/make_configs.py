@@ -18,7 +18,10 @@
   python paper/exp/make_configs.py                                   # LCNN, 조합 4개, 조건 4개, 시드 0
   python paper/exp/make_configs.py --combos MKS MK MS                # 3주차 로컬 묶음(KS 는 시험 학습으로 끝남)
   python paper/exp/make_configs.py --models lcnn --combos KS --seeds 0 --tag pilot
-  python paper/exp/make_configs.py --models lcnn specrnet rawnet2 aasist --seeds 0 1 2 --compile   # 임대 서버용
+  python paper/exp/make_configs.py --models lcnn specrnet rawnet2 aasist --seeds 0 1 2 --compile --num-workers 16   # 임대 서버용
+
+데이터 로더 워커 수(--num-workers)는 기본이 4 다(로컬). 규격 통일과 증강은 워커(CPU)에서 돌기 때문에
+임대 서버에서는 CPU 코어 수에 맞춰 올린다. 값은 설정 파일의 data.num_workers 에 적히고 결과 JSON 에도 남는다.
 """
 from __future__ import annotations
 
@@ -39,7 +42,7 @@ CONDITIONS = {
 
 
 def make(model: str, combo: str, cond: str, seed: int, epochs: int, patience: int, tag: str,
-         full: bool, compile_: bool) -> dict:
+         full: bool, compile_: bool, num_workers: int = 4) -> dict:
     name = f"{model}_{combo}_{cond}_s{seed}" + (f"_{tag}" if tag else "")
     cfg = {
         "experiment": name,
@@ -51,7 +54,7 @@ def make(model: str, combo: str, cond: str, seed: int, epochs: int, patience: in
             "eval_manifests": {"T1": "manifests/v3/T1_S.csv", "T2": "manifests/v3/T2_K.csv",
                                "T3": "manifests/v3/T3_M.csv"},
             "num_samples": 64000,
-            "num_workers": 4,
+            "num_workers": num_workers,
         },
         "training": {"optimizer": "adam", "lr": 0.0001, "batch_size": BATCH[model], "epochs": epochs,
                      "early_stopping_patience": patience, "weight_decay": 0.0001, "class_weights": [1.0, 1.0]},
@@ -74,14 +77,19 @@ def main() -> None:
     ap.add_argument("--tag", default="", help="이름 끝에 붙일 표시(예: pilot)")
     ap.add_argument("--full", action="store_true", help="축소판 대신 train_full.csv 로 학습")
     ap.add_argument("--compile", action="store_true", help="torch.compile 을 켠다(Linux 임대 서버용)")
+    ap.add_argument("--num-workers", type=int, default=4,
+                    help="데이터 로더 워커 수. 기본 4(로컬). 임대 서버에서는 CPU 코어 수에 맞춘다. 0 이면 워커 없이 읽는다")
     args = ap.parse_args()
+    if args.num_workers < 0:
+        ap.error("--num-workers 는 0 이상이어야 한다")
 
     OUT.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         for combo in args.combos:
             for cond in args.conds:
                 for seed in args.seeds:
-                    cfg = make(model, combo, cond, seed, args.epochs, args.patience, args.tag, args.full, args.compile)
+                    cfg = make(model, combo, cond, seed, args.epochs, args.patience, args.tag, args.full, args.compile,
+                               args.num_workers)
                     path = OUT / f"{cfg['experiment']}.yaml"
                     with open(path, "w", encoding="utf-8") as f:
                         yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
