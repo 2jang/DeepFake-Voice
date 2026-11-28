@@ -175,17 +175,20 @@ def main() -> None:
                     vals[c].append(100 * float((s[cells_of[c]] >= 0).mean()))
             md.append(f"| {k[0]} | {k[1]} | {COND[k[2]]} | " + " | ".join(agg(pd.Series(vals[c], dtype=float)) for c in cols) + " |")
 
-    # 표 F: 학습 곡선
-    md += ["\n## 표 F. 에포크별 검증 EER (%)\n", "굵은 칸이 고른 에포크다. 마지막 열은 에포크당 학습 시간의 중앙값이다.\n",
-           "| 실험 | " + " | ".join(str(i) for i in range(1, 11)) + " | 고른 에포크 | 에포크당(초) |", "|---|" + "---:|" * 12]
+    # 표 F: 학습 곡선. 에포크 수가 다른 실험이 섞이면 가장 긴 것에 열을 맞춘다
+    curves = []
     for name in ev.drop_duplicates("experiment").sort_values(["model", "combo", "condition", "seed"]).experiment:
         logf, resf = E5 / "logs" / f"{name}.jsonl", E5 / "results" / f"{name}.json"
         if not (logf.exists() and resf.exists()):
             continue
-        ep = [json.loads(l) for l in logf.read_text(encoding="utf-8").splitlines()]
-        best = json.loads(resf.read_text(encoding="utf-8"))["best_epoch"]
-        cells = [f"**{100 * e['eer']:.2f}**" if i + 1 == best else f"{100 * e['eer']:.2f}" for i, e in enumerate(ep[:10])]
-        cells += ["—"] * (10 - len(cells))
+        ep = [json.loads(l) for l in logf.read_text(encoding="utf-8").splitlines() if l.strip()]
+        curves.append((name, ep, json.loads(resf.read_text(encoding="utf-8"))["best_epoch"]))
+    n_ep = max([10] + [len(ep) for _, ep, _ in curves])
+    md += ["\n## 표 F. 에포크별 검증 EER (%)\n", "굵은 칸이 고른 에포크다. 마지막 열은 에포크당 학습 시간의 중앙값이다.\n",
+           "| 실험 | " + " | ".join(str(i) for i in range(1, n_ep + 1)) + " | 고른 에포크 | 에포크당(초) |", "|---|" + "---:|" * (n_ep + 2)]
+    for name, ep, best in curves:
+        cells = [f"**{100 * e['eer']:.2f}**" if i + 1 == best else f"{100 * e['eer']:.2f}" for i, e in enumerate(ep)]
+        cells += ["—"] * (n_ep - len(cells))
         md.append(f"| {name} | " + " | ".join(cells) + f" | {best} | {np.median([e['train_sec'] for e in ep]):.0f} |")
 
     # 표 H, I: 표본 단위 점수와 manifest 를 같은 순서로 읽는다. 실험의 설정에 적힌 manifest 를 쓴다

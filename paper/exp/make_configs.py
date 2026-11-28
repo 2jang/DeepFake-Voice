@@ -13,12 +13,15 @@
 학습량: 기본은 10에포크 고정이다(patience 를 에포크 수와 같게 둬서 조기 종료가 걸리지 않는다).
   시험 학습에서 검증 EER 이 1에포크부터 1% 아래에서 오르내려 조기 종료가 사실상 무작위로 걸렸다.
   조건 사이의 학습량을 같게 두려고 고정했다. 가중치는 검증 EER 이 가장 낮은 에포크의 것을 쓴다.
+  --epochs 로 에포크 수를 바꾸면 이름과 data_combo 끝에 _e{N} 이 붙는다(예: lcnn_MKS_harm_s0_e20, MKS_e20).
+  표에서 10에포크 실험과 다른 줄로 나오게 하려는 것이다. --patience 를 주지 않으면 에포크 수와 같게 둔다.
 
 실행 예
   python paper/exp/make_configs.py                                   # LCNN, 조합 4개, 조건 4개, 시드 0
   python paper/exp/make_configs.py --combos MKS MK MS                # 3주차 로컬 묶음(KS 는 시험 학습으로 끝남)
   python paper/exp/make_configs.py --models lcnn --combos KS --seeds 0 --tag pilot
   python paper/exp/make_configs.py --models lcnn specrnet rawnet2 aasist --seeds 0 1 2 --compile --num-workers 16   # 임대 서버용
+  python paper/exp/make_configs.py --combos MKS --conds harm aug_all --epochs 20     # 4주차: 에포크 수 확인
 
 데이터 로더 워커 수(--num-workers)는 기본이 4 다(로컬). 규격 통일과 증강은 워커(CPU)에서 돌기 때문에
 임대 서버에서는 CPU 코어 수에 맞춰 올린다. 값은 설정 파일의 data.num_workers 에 적히고 결과 JSON 에도 남는다.
@@ -31,6 +34,7 @@ from pathlib import Path
 import yaml
 
 OUT = Path(__file__).resolve().parent / "configs"
+DEFAULT_EPOCHS = 10
 BATCH = {"lcnn": 64, "specrnet": 64, "rawnet2": 64, "aasist": 16}
 CONDITIONS = {
     "raw": {},
@@ -43,10 +47,11 @@ CONDITIONS = {
 
 def make(model: str, combo: str, cond: str, seed: int, epochs: int, patience: int, tag: str,
          full: bool, compile_: bool, num_workers: int = 4) -> dict:
-    name = f"{model}_{combo}_{cond}_s{seed}" + (f"_{tag}" if tag else "")
+    variant = f"_e{epochs}" if epochs != DEFAULT_EPOCHS else ""  # 에포크 수가 다르면 다른 실험으로 센다
+    name = f"{model}_{combo}_{cond}_s{seed}{variant}" + (f"_{tag}" if tag else "")
     cfg = {
         "experiment": name,
-        "data_combo": combo + ("_full" if full else ""),
+        "data_combo": combo + ("_full" if full else "") + variant,
         "model": {"name": model},
         "data": {
             "train_manifest": f"manifests/v3/{combo}/{'train_full' if full else 'train'}.csv",
@@ -72,8 +77,9 @@ def main() -> None:
     ap.add_argument("--combos", nargs="+", default=["MKS", "MK", "MS", "KS"])
     ap.add_argument("--conds", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
-    ap.add_argument("--epochs", type=int, default=10)
-    ap.add_argument("--patience", type=int, default=10)
+    ap.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS,
+                    help="에포크 수. 기본값과 다르면 이름과 data_combo 끝에 _e{N} 이 붙는다")
+    ap.add_argument("--patience", type=int, default=None, help="조기 종료 patience. 주지 않으면 에포크 수와 같다(조기 종료 없음)")
     ap.add_argument("--tag", default="", help="이름 끝에 붙일 표시(예: pilot)")
     ap.add_argument("--full", action="store_true", help="축소판 대신 train_full.csv 로 학습")
     ap.add_argument("--compile", action="store_true", help="torch.compile 을 켠다(Linux 임대 서버용)")
@@ -83,12 +89,16 @@ def main() -> None:
     if args.num_workers < 0:
         ap.error("--num-workers 는 0 이상이어야 한다")
 
+    if args.epochs < 1:
+        ap.error("--epochs 는 1 이상이어야 한다")
+    patience = args.patience if args.patience is not None else args.epochs
+
     OUT.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         for combo in args.combos:
             for cond in args.conds:
                 for seed in args.seeds:
-                    cfg = make(model, combo, cond, seed, args.epochs, args.patience, args.tag, args.full, args.compile,
+                    cfg = make(model, combo, cond, seed, args.epochs, patience, args.tag, args.full, args.compile,
                                args.num_workers)
                     path = OUT / f"{cfg['experiment']}.yaml"
                     with open(path, "w", encoding="utf-8") as f:
