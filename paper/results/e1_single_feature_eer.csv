@@ -1,0 +1,15 @@
+﻿feature,C1_eer,C1_larger_is,C2_eer,C2_larger_is,C3_eer,C3_larger_is,C_all_eer,C_all_larger_is,T1_eer,T1_larger_is,T2_eer,T2_larger_is,T3_eer,T3_larger_is
+dur_s,47.0,fake,49.96,real,48.38,fake,47.23,fake,49.29,real,48.68,real,49.57,real
+rms_db,38.47,fake,29.57,fake,26.82,fake,33.94,fake,9.57,fake,43.95,fake,35.14,fake
+peak_db,36.75,fake,29.35,fake,42.0,fake,34.25,fake,37.88,fake,30.12,fake,36.7,fake
+dc,33.71,real,47.72,real,30.69,fake,46.46,real,6.52,fake,35.0,real,44.22,real
+clip_ratio,48.46,fake,46.63,fake,39.54,fake,46.83,fake,49.01,real,49.99,fake,48.87,fake
+zero_ratio,8.6,real,25.53,real,5.76,fake,27.5,real,15.48,fake,29.09,fake,11.26,real
+lead_sil_s,12.0,real,18.27,real,35.83,fake,20.73,real,31.65,real,47.09,fake,10.55,real
+trail_sil_s,48.78,real,42.17,fake,12.98,fake,44.1,fake,27.58,fake,17.82,real,40.72,real
+sil_ratio,39.81,real,40.28,real,49.06,fake,41.01,real,23.22,real,32.02,real,37.87,real
+floor_db,10.41,fake,28.48,fake,5.63,real,29.49,fake,12.02,real,23.28,real,15.55,fake
+p95_db,38.75,fake,29.92,fake,30.71,fake,34.15,fake,9.37,fake,48.06,fake,35.51,fake
+band_7_7.5k_db,47.89,real,40.82,real,32.8,real,42.41,real,37.07,fake,33.41,real,47.52,real
+band_7.5_8k_db,30.97,real,30.04,real,46.59,real,33.83,real,20.37,fake,32.64,real,27.93,real
+edge_drop_db,8.64,real,18.78,real,13.19,fake,25.88,real,14.66,fake,47.09,real,7.65,real

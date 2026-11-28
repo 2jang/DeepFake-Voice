@@ -338,14 +338,21 @@ def process_single(row: dict, output_root: Path) -> dict:
         row["quality_reason"] = "file_not_found"
         return row
 
+    # 원본 샘플레이트는 변환하기 전에 읽는다. librosa.load(sr=TARGET_SR)가 돌려주는 값은
+    # 변환한 뒤의 값이라, 그것을 적으면 모든 파일이 16000 으로 기록된다.
     try:
-        audio, sr = librosa.load(str(src), sr=TARGET_SR, mono=True)
+        native_sr = int(librosa.get_samplerate(str(src)))
+    except Exception:
+        native_sr = 0  # 헤더를 못 읽은 경우. 아래 load 가 실패하면 load_error 로 남는다
+
+    try:
+        audio, _ = librosa.load(str(src), sr=TARGET_SR, mono=True)
     except Exception as e:
         row["quality_ok"] = "False"
         row["quality_reason"] = f"load_error:{e}"
         return row
 
-    row["original_sr"] = str(sr)
+    row["original_sr"] = str(native_sr)
     row["duration_sec"] = f"{len(audio) / TARGET_SR:.3f}"
 
     ok, reason = check_quality(audio, TARGET_SR)

@@ -1,0 +1,15 @@
+﻿train,test,system,n_fake,eer
+C3,T1,(all),491,6.31
+C3,T1,MeloTTS,439,0.0
+C3,T1,SeedVC,52,22.81
+C3,T2,(all),2463,0.7
+C3,T2,google_cloud_tts,619,0.24
+C3,T2,naver_news,1465,0.07
+C3,T2,xtts2,379,1.89
+C_all,T1,(all),491,3.05
+C_all,T1,MeloTTS,439,0.2
+C_all,T1,SeedVC,52,6.72
+C_all,T2,(all),2463,3.49
+C_all,T2,google_cloud_tts,619,1.13
+C_all,T2,naver_news,1465,0.57
+C_all,T2,xtts2,379,9.81

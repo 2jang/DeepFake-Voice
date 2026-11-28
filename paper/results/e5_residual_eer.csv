@@ -1,0 +1,589 @@
+﻿cond,features,model,train,test,eer,real_kept@0.5,fake_kept@0.5
+raw,"level (rms, peak, p95)",logreg,MKS,T1,21.015,84.685,74.531
+raw,"level (rms, peak, p95)",logreg,MKS,T2,49.426,43.296,57.193
+raw,"level (rms, peak, p95)",logreg,MKS,T3,46.683,68.817,29.483
+raw,"level (rms, peak, p95)",logreg,MK,T1,69.369,30.631,29.638
+raw,"level (rms, peak, p95)",logreg,MK,T2,51.085,61.185,32.66
+raw,"level (rms, peak, p95)",logreg,MK,T3,45.617,53.217,55.583
+raw,"level (rms, peak, p95)",logreg,MS,T1,12.257,79.279,91.142
+raw,"level (rms, peak, p95)",logreg,MS,T2,48.814,15.222,84.402
+raw,"level (rms, peak, p95)",logreg,MS,T3,42.4,68.783,43.267
+raw,"level (rms, peak, p95)",logreg,KS,T1,13.514,99.099,55.576
+raw,"level (rms, peak, p95)",logreg,KS,T2,49.016,80.315,23.927
+raw,"level (rms, peak, p95)",logreg,KS,T3,43.65,82.6,10.917
+raw,floor/zeros,logreg,MKS,T1,17.197,89.64,77.009
+raw,floor/zeros,logreg,MKS,T2,51.691,45.87,50.379
+raw,floor/zeros,logreg,MKS,T3,46.017,70.983,34.333
+raw,floor/zeros,logreg,MK,T1,81.081,12.613,28.567
+raw,floor/zeros,logreg,MK,T2,49.924,52.37,47.754
+raw,floor/zeros,logreg,MK,T3,50.167,37.183,67.683
+raw,floor/zeros,logreg,MS,T1,18.419,60.36,93.252
+raw,floor/zeros,logreg,MS,T2,43.907,8.148,92.428
+raw,floor/zeros,logreg,MS,T3,40.183,67.283,49.867
+raw,floor/zeros,logreg,KS,T1,22.271,95.045,70.311
+raw,floor/zeros,logreg,KS,T2,53.862,78.574,13.629
+raw,floor/zeros,logreg,KS,T3,53.7,73.617,20.383
+raw,scalars (8),hgb,MKS,T1,31.081,67.568,71.45
+raw,scalars (8),hgb,MKS,T2,39.019,79.185,34.528
+raw,scalars (8),hgb,MKS,T3,34.233,63.8,67.767
+raw,scalars (8),hgb,MK,T1,36.169,54.054,75.151
+raw,scalars (8),hgb,MK,T2,36.699,77.389,40.989
+raw,scalars (8),hgb,MK,T3,32.233,58.667,76.833
+raw,scalars (8),hgb,MS,T1,21.622,72.072,84.997
+raw,scalars (8),hgb,MS,T2,40.481,37.759,81.625
+raw,scalars (8),hgb,MS,T3,34.967,60.417,70.333
+raw,scalars (8),hgb,KS,T1,16.912,96.847,48.51
+raw,scalars (8),hgb,KS,T2,45.734,94.296,10.348
+raw,scalars (8),hgb,KS,T3,48.067,83.7,15.75
+raw,LTAS shape < 6 kHz,hgb,MKS,T1,62.391,45.495,29.069
+raw,LTAS shape < 6 kHz,hgb,MKS,T2,42.504,88.185,18.173
+raw,LTAS shape < 6 kHz,hgb,MKS,T3,46.017,64.95,44.717
+raw,LTAS shape < 6 kHz,hgb,MK,T1,79.279,30.18,10.097
+raw,LTAS shape < 6 kHz,hgb,MK,T2,43.241,81.241,28.168
+raw,LTAS shape < 6 kHz,hgb,MK,T3,45.933,42.95,63.317
+raw,LTAS shape < 6 kHz,hgb,MS,T1,43.243,31.532,73.292
+raw,LTAS shape < 6 kHz,hgb,MS,T2,55.931,40.185,48.511
+raw,LTAS shape < 6 kHz,hgb,MS,T3,47.7,42.917,58.983
+raw,LTAS shape < 6 kHz,hgb,KS,T1,36.937,97.297,16.008
+raw,LTAS shape < 6 kHz,hgb,KS,T2,45.987,98.759,0.909
+raw,LTAS shape < 6 kHz,hgb,KS,T3,48.6,98.033,2.767
+raw,LTAS >= 7 kHz vs below,logreg,MKS,T1,58.559,51.802,25.419
+raw,LTAS >= 7 kHz vs below,logreg,MKS,T2,65.674,67.167,8.228
+raw,LTAS >= 7 kHz vs below,logreg,MKS,T3,31.533,81.517,58.917
+raw,LTAS >= 7 kHz vs below,logreg,MK,T1,61.269,95.495,0.017
+raw,LTAS >= 7 kHz vs below,logreg,MK,T2,56.704,43.926,42.655
+raw,LTAS >= 7 kHz vs below,logreg,MK,T3,1.75,99.917,75.95
+raw,LTAS >= 7 kHz vs below,logreg,MS,T1,62.542,52.252,15.204
+raw,LTAS >= 7 kHz vs below,logreg,MS,T2,70.823,0.0,99.899
+raw,LTAS >= 7 kHz vs below,logreg,MS,T3,0.95,93.25,99.633
+raw,LTAS >= 7 kHz vs below,logreg,KS,T1,31.882,0.0,100.0
+raw,LTAS >= 7 kHz vs below,logreg,KS,T2,61.282,97.833,1.212
+raw,LTAS >= 7 kHz vs below,logreg,KS,T3,98.9,0.0,23.083
+raw,LTAS shape (257),hgb,MKS,T1,43.62,71.622,38.429
+raw,LTAS shape (257),hgb,MKS,T2,46.315,82.148,21.959
+raw,LTAS shape (257),hgb,MKS,T3,3.05,99.867,79.633
+raw,LTAS shape (257),hgb,MK,T1,80.18,73.874,0.017
+raw,LTAS shape (257),hgb,MK,T2,45.28,74.389,34.982
+raw,LTAS shape (257),hgb,MK,T3,0.517,99.65,88.7
+raw,LTAS shape (257),hgb,MS,T1,45.946,71.622,28.801
+raw,LTAS shape (257),hgb,MS,T2,54.72,0.0,99.596
+raw,LTAS shape (257),hgb,MS,T3,0.1,99.7,99.917
+raw,LTAS shape (257),hgb,KS,T1,27.997,63.514,75.084
+raw,LTAS shape (257),hgb,KS,T2,42.296,99.944,0.151
+raw,LTAS shape (257),hgb,KS,T3,95.283,25.467,1.15
+raw,everything,hgb,MKS,T1,27.93,78.829,57.719
+raw,everything,hgb,MKS,T2,38.167,85.259,26.552
+raw,everything,hgb,MKS,T3,3.483,99.367,91.667
+raw,everything,hgb,MK,T1,77.027,78.378,0.268
+raw,everything,hgb,MK,T2,38.204,81.574,37.254
+raw,everything,hgb,MK,T3,0.233,100.0,94.983
+raw,everything,hgb,MS,T1,27.863,77.477,55.258
+raw,everything,hgb,MS,T2,46.281,0.0,99.899
+raw,everything,hgb,MS,T3,0.117,99.717,99.917
+raw,everything,hgb,KS,T1,20.721,90.991,74.883
+raw,everything,hgb,KS,T2,40.444,99.944,0.252
+raw,everything,hgb,KS,T3,85.217,66.75,1.933
+band,"level (rms, peak, p95)",logreg,MKS,T1,21.936,82.432,74.565
+band,"level (rms, peak, p95)",logreg,MKS,T2,49.407,43.444,56.991
+band,"level (rms, peak, p95)",logreg,MKS,T3,46.95,68.667,29.517
+band,"level (rms, peak, p95)",logreg,MK,T1,69.369,30.631,30.492
+band,"level (rms, peak, p95)",logreg,MK,T2,51.389,61.185,33.317
+band,"level (rms, peak, p95)",logreg,MK,T3,45.717,53.183,55.733
+band,"level (rms, peak, p95)",logreg,MS,T1,12.307,79.279,91.427
+band,"level (rms, peak, p95)",logreg,MS,T2,48.864,15.296,84.351
+band,"level (rms, peak, p95)",logreg,MS,T3,42.3,68.8,43.467
+band,"level (rms, peak, p95)",logreg,KS,T1,13.714,99.099,55.71
+band,"level (rms, peak, p95)",logreg,KS,T2,48.763,80.741,23.725
+band,"level (rms, peak, p95)",logreg,KS,T3,43.85,82.9,10.667
+band,floor/zeros,logreg,MKS,T1,20.831,83.784,76.34
+band,floor/zeros,logreg,MKS,T2,52.549,51.907,42.908
+band,floor/zeros,logreg,MKS,T3,48.15,69.067,34.367
+band,floor/zeros,logreg,MK,T1,63.964,38.739,29.571
+band,floor/zeros,logreg,MK,T2,53.667,79.074,15.649
+band,floor/zeros,logreg,MK,T3,56.2,31.417,59.317
+band,floor/zeros,logreg,MS,T1,14.414,78.378,90.991
+band,floor/zeros,logreg,MS,T2,45.634,10.963,89.399
+band,floor/zeros,logreg,MS,T3,42.8,68.2,44.567
+band,floor/zeros,logreg,KS,T1,24.096,94.595,60.75
+band,floor/zeros,logreg,KS,T2,52.903,79.704,15.548
+band,floor/zeros,logreg,KS,T3,49.917,80.75,21.25
+band,scalars (8),hgb,MKS,T1,29.555,74.324,67.415
+band,scalars (8),hgb,MKS,T2,50.852,78.537,20.04
+band,scalars (8),hgb,MKS,T3,35.633,77.433,51.4
+band,scalars (8),hgb,MK,T1,52.562,48.198,47.287
+band,scalars (8),hgb,MK,T2,50.732,75.796,22.615
+band,scalars (8),hgb,MK,T3,35.283,59.083,69.583
+band,scalars (8),hgb,MS,T1,16.667,75.225,88.614
+band,scalars (8),hgb,MS,T2,46.907,18.648,84.856
+band,scalars (8),hgb,MS,T3,30.933,76.083,58.033
+band,scalars (8),hgb,KS,T1,20.244,97.748,53.868
+band,scalars (8),hgb,KS,T2,47.198,92.722,9.389
+band,scalars (8),hgb,KS,T3,47.567,85.933,13.617
+band,LTAS shape < 6 kHz,hgb,MKS,T1,45.596,57.207,50.804
+band,LTAS shape < 6 kHz,hgb,MKS,T2,40.926,90.037,19.132
+band,LTAS shape < 6 kHz,hgb,MKS,T3,46.117,68.433,42.083
+band,LTAS shape < 6 kHz,hgb,MK,T1,65.874,38.288,30.09
+band,LTAS shape < 6 kHz,hgb,MK,T2,42.37,83.87,32.307
+band,LTAS shape < 6 kHz,hgb,MK,T3,45.467,44.9,61.933
+band,LTAS shape < 6 kHz,hgb,MS,T1,31.982,39.189,84.812
+band,LTAS shape < 6 kHz,hgb,MS,T2,50.759,43.037,53.912
+band,LTAS shape < 6 kHz,hgb,MS,T3,49.217,42.483,56.183
+band,LTAS shape < 6 kHz,hgb,KS,T1,29.236,96.847,17.599
+band,LTAS shape < 6 kHz,hgb,KS,T2,45.926,98.5,1.01
+band,LTAS shape < 6 kHz,hgb,KS,T3,47.65,98.533,2.817
+band,LTAS >= 7 kHz vs below,logreg,MKS,T1,21.818,86.486,62.207
+band,LTAS >= 7 kHz vs below,logreg,MKS,T2,57.019,41.87,44.22
+band,LTAS >= 7 kHz vs below,logreg,MKS,T3,44.483,72.033,39.25
+band,LTAS >= 7 kHz vs below,logreg,MK,T1,77.928,31.081,13.396
+band,LTAS >= 7 kHz vs below,logreg,MK,T2,54.669,76.148,18.728
+band,LTAS >= 7 kHz vs below,logreg,MK,T3,53.45,47.367,45.833
+band,LTAS >= 7 kHz vs below,logreg,MS,T1,11.712,90.09,84.762
+band,LTAS >= 7 kHz vs below,logreg,MS,T2,65.13,17.315,60.525
+band,LTAS >= 7 kHz vs below,logreg,MS,T3,41.933,64.117,51.433
+band,LTAS >= 7 kHz vs below,logreg,KS,T1,20.948,95.495,28.031
+band,LTAS >= 7 kHz vs below,logreg,KS,T2,46.643,73.63,29.43
+band,LTAS >= 7 kHz vs below,logreg,KS,T3,45.133,89.2,21.867
+band,LTAS shape (257),hgb,MKS,T1,42.113,63.063,50.502
+band,LTAS shape (257),hgb,MKS,T2,41.87,89.796,19.283
+band,LTAS shape (257),hgb,MKS,T3,44.9,66.883,45.033
+band,LTAS shape (257),hgb,MK,T1,68.018,37.838,26.206
+band,LTAS shape (257),hgb,MK,T2,40.384,85.333,28.874
+band,LTAS shape (257),hgb,MK,T3,45.117,41.333,64.967
+band,LTAS shape (257),hgb,MS,T1,23.995,50.901,84.327
+band,LTAS shape (257),hgb,MS,T2,56.019,21.519,68.753
+band,LTAS shape (257),hgb,MS,T3,43.817,47.8,63.433
+band,LTAS shape (257),hgb,KS,T1,31.597,98.649,21.249
+band,LTAS shape (257),hgb,KS,T2,41.292,98.963,0.858
+band,LTAS shape (257),hgb,KS,T3,49.25,99.167,1.667
+band,everything,hgb,MKS,T1,47.438,51.802,52.964
+band,everything,hgb,MKS,T2,41.949,88.241,14.791
+band,everything,hgb,MKS,T3,36.517,66.367,60.433
+band,everything,hgb,MK,T1,72.072,27.928,27.897
+band,everything,hgb,MK,T2,41.13,85.185,24.281
+band,everything,hgb,MK,T3,35.917,49.883,75.067
+band,everything,hgb,MS,T1,21.768,43.694,90.121
+band,everything,hgb,MS,T2,52.5,11.389,85.008
+band,everything,hgb,MS,T3,31.033,57.7,77.417
+band,everything,hgb,KS,T1,25.218,95.946,32.2
+band,everything,hgb,KS,T2,40.037,99.407,0.757
+band,everything,hgb,KS,T3,50.483,97.433,3.667
+band_level,"level (rms, peak, p95)",logreg,MKS,T1,29.923,77.027,64.97
+band_level,"level (rms, peak, p95)",logreg,MKS,T2,48.258,56.648,45.936
+band_level,"level (rms, peak, p95)",logreg,MKS,T3,56.933,51.367,32.0
+band_level,"level (rms, peak, p95)",logreg,MK,T1,68.919,31.081,31.715
+band_level,"level (rms, peak, p95)",logreg,MK,T2,51.13,60.204,35.033
+band_level,"level (rms, peak, p95)",logreg,MK,T3,45.683,54.133,54.633
+band_level,"level (rms, peak, p95)",logreg,MS,T1,24.775,81.081,67.482
+band_level,"level (rms, peak, p95)",logreg,MS,T2,47.037,54.778,51.59
+band_level,"level (rms, peak, p95)",logreg,MS,T3,58.233,51.667,29.7
+band_level,"level (rms, peak, p95)",logreg,KS,T1,27.928,84.685,58.188
+band_level,"level (rms, peak, p95)",logreg,KS,T2,47.796,68.296,34.427
+band_level,"level (rms, peak, p95)",logreg,KS,T3,57.6,61.517,21.083
+band_level,floor/zeros,logreg,MKS,T1,31.982,64.414,70.328
+band_level,floor/zeros,logreg,MKS,T2,50.37,66.204,33.973
+band_level,floor/zeros,logreg,MKS,T3,54.75,47.483,43.1
+band_level,floor/zeros,logreg,MK,T1,34.327,53.153,73.459
+band_level,floor/zeros,logreg,MK,T2,52.407,55.037,40.232
+band_level,floor/zeros,logreg,MK,T3,56.0,34.933,53.667
+band_level,floor/zeros,logreg,MS,T1,27.696,66.667,76.222
+band_level,floor/zeros,logreg,MS,T2,45.179,43.185,66.179
+band_level,floor/zeros,logreg,MS,T3,53.433,51.433,40.717
+band_level,floor/zeros,logreg,KS,T1,36.587,61.261,64.35
+band_level,floor/zeros,logreg,KS,T2,52.574,74.667,22.11
+band_level,floor/zeros,logreg,KS,T3,54.583,48.483,42.817
+band_level,scalars (8),hgb,MKS,T1,30.18,69.82,69.759
+band_level,scalars (8),hgb,MKS,T2,49.481,74.0,22.766
+band_level,scalars (8),hgb,MKS,T3,46.45,68.117,39.883
+band_level,scalars (8),hgb,MK,T1,51.351,44.595,52.328
+band_level,scalars (8),hgb,MK,T2,50.883,70.37,32.105
+band_level,scalars (8),hgb,MK,T3,40.05,60.683,59.167
+band_level,scalars (8),hgb,MS,T1,30.631,62.613,74.632
+band_level,scalars (8),hgb,MS,T2,42.908,43.907,71.731
+band_level,scalars (8),hgb,MS,T3,42.117,69.233,45.9
+band_level,scalars (8),hgb,KS,T1,29.73,85.135,54.303
+band_level,scalars (8),hgb,KS,T2,51.186,84.611,10.601
+band_level,scalars (8),hgb,KS,T3,59.717,60.917,17.717
+band_level,LTAS shape < 6 kHz,hgb,MKS,T1,44.595,59.009,50.502
+band_level,LTAS shape < 6 kHz,hgb,MKS,T2,41.019,89.556,19.586
+band_level,LTAS shape < 6 kHz,hgb,MKS,T3,46.2,68.417,41.6
+band_level,LTAS shape < 6 kHz,hgb,MK,T1,65.74,40.541,29.119
+band_level,LTAS shape < 6 kHz,hgb,MK,T2,41.191,83.333,33.064
+band_level,LTAS shape < 6 kHz,hgb,MK,T3,45.767,44.15,61.633
+band_level,LTAS shape < 6 kHz,hgb,MS,T1,31.932,46.396,84.545
+band_level,LTAS shape < 6 kHz,hgb,MS,T2,50.53,45.056,53.357
+band_level,LTAS shape < 6 kHz,hgb,MS,T3,49.4,44.683,55.017
+band_level,LTAS shape < 6 kHz,hgb,KS,T1,29.756,96.847,18.871
+band_level,LTAS shape < 6 kHz,hgb,KS,T2,44.775,98.574,0.959
+band_level,LTAS shape < 6 kHz,hgb,KS,T3,47.717,98.45,2.733
+band_level,LTAS >= 7 kHz vs below,logreg,MKS,T1,52.16,25.676,81.497
+band_level,LTAS >= 7 kHz vs below,logreg,MKS,T2,41.999,61.778,54.013
+band_level,LTAS >= 7 kHz vs below,logreg,MKS,T3,49.133,61.7,40.517
+band_level,LTAS >= 7 kHz vs below,logreg,MK,T1,45.946,45.946,67.23
+band_level,LTAS >= 7 kHz vs below,logreg,MK,T2,49.874,63.87,37.961
+band_level,LTAS >= 7 kHz vs below,logreg,MK,T3,52.2,61.55,38.583
+band_level,LTAS >= 7 kHz vs below,logreg,MS,T1,48.326,32.432,78.449
+band_level,LTAS >= 7 kHz vs below,logreg,MS,T2,43.852,53.907,58.304
+band_level,LTAS >= 7 kHz vs below,logreg,MS,T3,52.883,53.517,39.783
+band_level,LTAS >= 7 kHz vs below,logreg,KS,T1,53.153,22.072,78.918
+band_level,LTAS >= 7 kHz vs below,logreg,KS,T2,41.595,66.685,50.025
+band_level,LTAS >= 7 kHz vs below,logreg,KS,T3,45.15,69.633,42.95
+band_level,LTAS shape (257),hgb,MKS,T1,41.892,63.514,51.122
+band_level,LTAS shape (257),hgb,MKS,T2,42.201,90.778,17.617
+band_level,LTAS shape (257),hgb,MKS,T3,44.317,68.9,42.35
+band_level,LTAS shape (257),hgb,MK,T1,61.712,40.09,31.698
+band_level,LTAS shape (257),hgb,MK,T2,42.222,84.5,28.925
+band_level,LTAS shape (257),hgb,MK,T3,44.4,45.75,63.55
+band_level,LTAS shape (257),hgb,MS,T1,35.8,35.135,79.035
+band_level,LTAS shape (257),hgb,MS,T2,56.13,45.741,42.453
+band_level,LTAS shape (257),hgb,MS,T3,49.567,42.017,57.6
+band_level,LTAS shape (257),hgb,KS,T1,29.772,96.847,16.326
+band_level,LTAS shape (257),hgb,KS,T2,41.848,98.648,0.808
+band_level,LTAS shape (257),hgb,KS,T3,46.95,98.8,2.683
+band_level,everything,hgb,MKS,T1,40.807,52.252,66.075
+band_level,everything,hgb,MKS,T2,40.939,89.444,17.87
+band_level,everything,hgb,MKS,T3,42.05,65.567,50.367
+band_level,everything,hgb,MK,T1,64.414,27.477,47.438
+band_level,everything,hgb,MK,T2,40.787,84.0,28.067
+band_level,everything,hgb,MK,T3,39.367,50.05,69.317
+band_level,everything,hgb,MS,T1,31.982,33.784,86.872
+band_level,everything,hgb,MS,T2,51.489,28.759,65.724
+band_level,everything,hgb,MS,T3,37.867,49.633,72.083
+band_level,everything,hgb,KS,T1,30.141,93.694,38.647
+band_level,everything,hgb,KS,T2,41.796,99.296,0.606
+band_level,everything,hgb,KS,T3,54.0,94.0,3.25
+harm,"level (rms, peak, p95)",logreg,MKS,T1,29.94,77.027,64.97
+harm,"level (rms, peak, p95)",logreg,MKS,T2,48.309,56.667,45.886
+harm,"level (rms, peak, p95)",logreg,MKS,T3,56.95,51.35,32.067
+harm,"level (rms, peak, p95)",logreg,MK,T1,68.919,31.081,31.782
+harm,"level (rms, peak, p95)",logreg,MK,T2,51.035,60.148,35.134
+harm,"level (rms, peak, p95)",logreg,MK,T3,45.667,54.133,54.533
+harm,"level (rms, peak, p95)",logreg,MS,T1,24.849,81.081,67.415
+harm,"level (rms, peak, p95)",logreg,MS,T2,47.019,54.815,51.691
+harm,"level (rms, peak, p95)",logreg,MS,T3,58.25,51.667,29.633
+harm,"level (rms, peak, p95)",logreg,KS,T1,27.928,84.685,58.121
+harm,"level (rms, peak, p95)",logreg,KS,T2,47.754,68.315,34.478
+harm,"level (rms, peak, p95)",logreg,KS,T3,57.6,61.533,21.133
+harm,floor/zeros,logreg,MKS,T1,32.883,71.622,62.525
+harm,floor/zeros,logreg,MKS,T2,49.975,57.556,42.15
+harm,floor/zeros,logreg,MKS,T3,55.717,51.35,36.267
+harm,floor/zeros,logreg,MK,T1,43.243,66.667,36.721
+harm,floor/zeros,logreg,MK,T2,50.704,90.907,6.007
+harm,floor/zeros,logreg,MK,T3,57.583,58.267,26.717
+harm,floor/zeros,logreg,MS,T1,27.21,77.928,68.67
+harm,floor/zeros,logreg,MS,T2,49.111,46.333,56.689
+harm,floor/zeros,logreg,MS,T3,54.417,53.683,36.633
+harm,floor/zeros,logreg,KS,T1,31.982,79.73,56.38
+harm,floor/zeros,logreg,KS,T2,49.889,66.722,32.61
+harm,floor/zeros,logreg,KS,T3,55.567,60.633,26.6
+harm,scalars (8),hgb,MKS,T1,36.937,69.369,58.891
+harm,scalars (8),hgb,MKS,T2,47.593,74.241,29.379
+harm,scalars (8),hgb,MKS,T3,51.017,68.2,28.983
+harm,scalars (8),hgb,MK,T1,66.276,35.586,30.308
+harm,scalars (8),hgb,MK,T2,53.306,72.463,24.281
+harm,scalars (8),hgb,MK,T3,46.467,59.467,48.317
+harm,scalars (8),hgb,MS,T1,32.432,72.072,63.496
+harm,scalars (8),hgb,MS,T2,46.29,46.907,61.484
+harm,scalars (8),hgb,MS,T3,48.633,66.75,36.667
+harm,scalars (8),hgb,KS,T1,23.874,91.892,57.401
+harm,scalars (8),hgb,KS,T2,45.204,80.759,24.079
+harm,scalars (8),hgb,KS,T3,54.217,70.8,17.1
+harm,LTAS shape < 6 kHz,hgb,MKS,T1,44.072,63.514,50.536
+harm,LTAS shape < 6 kHz,hgb,MKS,T2,40.485,90.704,19.536
+harm,LTAS shape < 6 kHz,hgb,MKS,T3,47.017,67.95,41.5
+harm,LTAS shape < 6 kHz,hgb,MK,T1,67.197,35.135,28.248
+harm,LTAS shape < 6 kHz,hgb,MK,T2,40.737,83.222,32.509
+harm,LTAS shape < 6 kHz,hgb,MK,T3,45.567,45.233,61.517
+harm,LTAS shape < 6 kHz,hgb,MS,T1,31.463,38.739,85.164
+harm,LTAS shape < 6 kHz,hgb,MS,T2,50.581,42.704,55.376
+harm,LTAS shape < 6 kHz,hgb,MS,T3,49.583,43.833,55.567
+harm,LTAS shape < 6 kHz,hgb,KS,T1,29.73,97.297,18.871
+harm,LTAS shape < 6 kHz,hgb,KS,T2,45.129,98.444,0.808
+harm,LTAS shape < 6 kHz,hgb,KS,T3,47.433,98.333,2.95
+harm,LTAS >= 7 kHz vs below,logreg,MKS,T1,43.319,31.532,77.813
+harm,LTAS >= 7 kHz vs below,logreg,MKS,T2,42.481,62.185,52.044
+harm,LTAS >= 7 kHz vs below,logreg,MKS,T3,54.183,60.617,34.667
+harm,LTAS >= 7 kHz vs below,logreg,MK,T1,45.764,30.631,79.035
+harm,LTAS >= 7 kHz vs below,logreg,MK,T2,42.453,59.87,54.165
+harm,LTAS >= 7 kHz vs below,logreg,MK,T3,54.55,58.033,36.383
+harm,LTAS >= 7 kHz vs below,logreg,MS,T1,45.946,30.631,78.416
+harm,LTAS >= 7 kHz vs below,logreg,MS,T2,43.167,59.463,54.266
+harm,LTAS >= 7 kHz vs below,logreg,MS,T3,54.367,58.183,35.983
+harm,LTAS >= 7 kHz vs below,logreg,KS,T1,44.595,31.532,76.574
+harm,LTAS >= 7 kHz vs below,logreg,KS,T2,42.554,64.667,50.025
+harm,LTAS >= 7 kHz vs below,logreg,KS,T3,54.567,62.583,33.0
+harm,LTAS shape (257),hgb,MKS,T1,46.847,62.613,43.336
+harm,LTAS shape (257),hgb,MKS,T2,41.185,91.241,20.899
+harm,LTAS shape (257),hgb,MKS,T3,46.167,68.917,40.633
+harm,LTAS shape (257),hgb,MK,T1,65.766,39.64,28.751
+harm,LTAS shape (257),hgb,MK,T2,40.37,84.111,32.004
+harm,LTAS shape (257),hgb,MK,T3,44.367,46.75,62.95
+harm,LTAS shape (257),hgb,MS,T1,34.234,39.189,83.975
+harm,LTAS shape (257),hgb,MS,T2,52.481,44.926,49.924
+harm,LTAS shape (257),hgb,MS,T3,48.15,44.917,57.65
+harm,LTAS shape (257),hgb,KS,T1,31.145,97.297,16.242
+harm,LTAS shape (257),hgb,KS,T2,42.554,98.63,0.959
+harm,LTAS shape (257),hgb,KS,T3,48.783,98.533,2.267
+harm,everything,hgb,MKS,T1,46.115,53.153,54.404
+harm,everything,hgb,MKS,T2,41.333,91.444,18.627
+harm,everything,hgb,MKS,T3,47.35,63.0,43.0
+harm,everything,hgb,MK,T1,72.072,24.324,31.999
+harm,everything,hgb,MK,T2,41.407,85.278,28.016
+harm,everything,hgb,MK,T3,45.15,43.417,64.083
+harm,everything,hgb,MS,T1,36.403,34.685,83.188
+harm,everything,hgb,MS,T2,53.407,36.5,57.648
+harm,everything,hgb,MS,T3,46.117,42.583,62.15
+harm,everything,hgb,KS,T1,29.73,96.847,18.403
+harm,everything,hgb,KS,T2,41.444,98.944,1.111
+harm,everything,hgb,KS,T3,49.517,99.35,2.0
+harm_-50,"level (rms, peak, p95)",logreg,MKS,T1,29.806,77.027,64.853
+harm_-50,"level (rms, peak, p95)",logreg,MKS,T2,48.359,56.519,45.835
+harm_-50,"level (rms, peak, p95)",logreg,MKS,T3,57.0,51.3,32.133
+harm_-50,"level (rms, peak, p95)",logreg,MK,T1,68.919,31.081,31.514
+harm_-50,"level (rms, peak, p95)",logreg,MK,T2,51.019,60.185,34.73
+harm_-50,"level (rms, peak, p95)",logreg,MK,T3,45.667,54.117,54.633
+harm_-50,"level (rms, peak, p95)",logreg,MS,T1,25.225,81.532,67.465
+harm_-50,"level (rms, peak, p95)",logreg,MS,T2,46.981,54.778,51.641
+harm_-50,"level (rms, peak, p95)",logreg,MS,T3,58.3,51.667,29.783
+harm_-50,"level (rms, peak, p95)",logreg,KS,T1,27.928,84.685,58.088
+harm_-50,"level (rms, peak, p95)",logreg,KS,T2,47.703,68.259,34.629
+harm_-50,"level (rms, peak, p95)",logreg,KS,T3,57.533,61.467,21.283
+harm_-50,floor/zeros,logreg,MKS,T1,33.333,72.973,60.65
+harm_-50,floor/zeros,logreg,MKS,T2,49.319,57.889,42.908
+harm_-50,floor/zeros,logreg,MKS,T3,55.833,51.533,35.617
+harm_-50,floor/zeros,logreg,MK,T1,42.793,68.018,43.788
+harm_-50,floor/zeros,logreg,MK,T2,52.556,85.185,11.711
+harm_-50,floor/zeros,logreg,MK,T3,57.783,55.033,28.617
+harm_-50,floor/zeros,logreg,MS,T1,27.495,76.126,66.695
+harm_-50,floor/zeros,logreg,MS,T2,48.519,49.444,53.811
+harm_-50,floor/zeros,logreg,MS,T3,55.883,52.0,35.9
+harm_-50,floor/zeros,logreg,KS,T1,31.982,79.73,55.107
+harm_-50,floor/zeros,logreg,KS,T2,49.117,65.593,35.285
+harm_-50,floor/zeros,logreg,KS,T3,55.833,58.817,28.433
+harm_-50,scalars (8),hgb,MKS,T1,36.688,65.766,60.532
+harm_-50,scalars (8),hgb,MKS,T2,48.463,69.889,32.155
+harm_-50,scalars (8),hgb,MKS,T3,54.183,60.783,29.917
+harm_-50,scalars (8),hgb,MK,T1,69.82,32.432,27.729
+harm_-50,scalars (8),hgb,MK,T2,53.87,71.907,20.747
+harm_-50,scalars (8),hgb,MK,T3,46.417,56.9,50.067
+harm_-50,scalars (8),hgb,MS,T1,32.736,73.874,62.559
+harm_-50,scalars (8),hgb,MS,T2,46.441,49.389,58.708
+harm_-50,scalars (8),hgb,MS,T3,50.15,65.567,33.183
+harm_-50,scalars (8),hgb,KS,T1,23.874,90.541,58.138
+harm_-50,scalars (8),hgb,KS,T2,46.694,75.648,28.672
+harm_-50,scalars (8),hgb,KS,T3,58.017,65.883,17.517
+harm_-50,LTAS shape < 6 kHz,hgb,MKS,T1,43.243,61.712,51.808
+harm_-50,LTAS shape < 6 kHz,hgb,MKS,T2,41.259,89.185,19.031
+harm_-50,LTAS shape < 6 kHz,hgb,MKS,T3,47.167,68.083,40.633
+harm_-50,LTAS shape < 6 kHz,hgb,MK,T1,65.315,38.288,30.442
+harm_-50,LTAS shape < 6 kHz,hgb,MK,T2,41.04,82.593,34.629
+harm_-50,LTAS shape < 6 kHz,hgb,MK,T3,45.867,44.117,62.55
+harm_-50,LTAS shape < 6 kHz,hgb,MS,T1,32.887,39.189,85.415
+harm_-50,LTAS shape < 6 kHz,hgb,MS,T2,51.641,41.907,53.862
+harm_-50,LTAS shape < 6 kHz,hgb,MS,T3,50.333,42.4,55.433
+harm_-50,LTAS shape < 6 kHz,hgb,KS,T1,29.337,97.748,17.448
+harm_-50,LTAS shape < 6 kHz,hgb,KS,T2,44.278,98.5,0.656
+harm_-50,LTAS shape < 6 kHz,hgb,KS,T3,49.183,98.55,2.5
+harm_-50,LTAS >= 7 kHz vs below,logreg,MKS,T1,41.728,29.279,77.662
+harm_-50,LTAS >= 7 kHz vs below,logreg,MKS,T2,41.494,61.63,54.972
+harm_-50,LTAS >= 7 kHz vs below,logreg,MKS,T3,55.483,58.317,34.4
+harm_-50,LTAS >= 7 kHz vs below,logreg,MK,T1,42.984,28.829,79.504
+harm_-50,LTAS >= 7 kHz vs below,logreg,MK,T2,41.444,58.37,58.859
+harm_-50,LTAS >= 7 kHz vs below,logreg,MK,T3,55.317,54.817,36.767
+harm_-50,LTAS >= 7 kHz vs below,logreg,MS,T1,42.793,29.73,78.466
+harm_-50,LTAS >= 7 kHz vs below,logreg,MS,T2,41.963,59.315,56.84
+harm_-50,LTAS >= 7 kHz vs below,logreg,MS,T3,55.267,56.283,35.7
+harm_-50,LTAS >= 7 kHz vs below,logreg,KS,T1,41.109,30.631,75.787
+harm_-50,LTAS >= 7 kHz vs below,logreg,KS,T2,41.646,64.741,51.843
+harm_-50,LTAS >= 7 kHz vs below,logreg,KS,T3,55.617,61.25,31.983
+harm_-50,LTAS shape (257),hgb,MKS,T1,44.441,58.559,50.887
+harm_-50,LTAS shape (257),hgb,MKS,T2,40.463,90.815,19.838
+harm_-50,LTAS shape (257),hgb,MKS,T3,45.867,68.2,41.833
+harm_-50,LTAS shape (257),hgb,MK,T1,64.032,38.739,30.877
+harm_-50,LTAS shape (257),hgb,MK,T2,41.056,84.056,33.165
+harm_-50,LTAS shape (257),hgb,MK,T3,44.6,45.383,62.733
+harm_-50,LTAS shape (257),hgb,MS,T1,35.135,35.586,85.064
+harm_-50,LTAS shape (257),hgb,MS,T2,52.044,43.333,51.994
+harm_-50,LTAS shape (257),hgb,MS,T3,49.183,42.5,56.8
+harm_-50,LTAS shape (257),hgb,KS,T1,27.928,96.396,15.64
+harm_-50,LTAS shape (257),hgb,KS,T2,43.481,98.685,1.161
+harm_-50,LTAS shape (257),hgb,KS,T3,48.55,98.633,2.167
+harm_-50,everything,hgb,MKS,T1,50.901,47.748,51.557
+harm_-50,everything,hgb,MKS,T2,40.131,91.074,19.334
+harm_-50,everything,hgb,MKS,T3,47.65,62.85,43.433
+harm_-50,everything,hgb,MK,T1,72.053,21.622,31.798
+harm_-50,everything,hgb,MK,T2,43.059,85.093,28.824
+harm_-50,everything,hgb,MK,T3,45.783,40.933,64.667
+harm_-50,everything,hgb,MS,T1,34.444,31.982,84.126
+harm_-50,everything,hgb,MS,T2,52.389,37.833,56.84
+harm_-50,everything,hgb,MS,T3,46.767,43.0,61.533
+harm_-50,everything,hgb,KS,T1,29.279,97.297,16.326
+harm_-50,everything,hgb,KS,T2,42.908,98.611,1.06
+harm_-50,everything,hgb,KS,T3,48.483,99.317,1.933
+aug,"level (rms, peak, p95)",logreg,MKS,T1,30.18,74.324,66.946
+aug,"level (rms, peak, p95)",logreg,MKS,T2,49.419,52.852,48.107
+aug,"level (rms, peak, p95)",logreg,MKS,T3,57.183,47.8,36.117
+aug,"level (rms, peak, p95)",logreg,MK,T1,68.919,23.874,44.859
+aug,"level (rms, peak, p95)",logreg,MK,T2,50.934,48.037,50.581
+aug,"level (rms, peak, p95)",logreg,MK,T3,45.55,45.467,64.433
+aug,"level (rms, peak, p95)",logreg,MS,T1,26.139,81.532,65.958
+aug,"level (rms, peak, p95)",logreg,MS,T2,48.278,54.333,48.864
+aug,"level (rms, peak, p95)",logreg,MS,T3,58.467,49.75,31.017
+aug,"level (rms, peak, p95)",logreg,KS,T1,28.829,86.036,58.691
+aug,"level (rms, peak, p95)",logreg,KS,T2,48.814,66.444,35.033
+aug,"level (rms, peak, p95)",logreg,KS,T3,58.133,58.75,22.517
+aug,floor/zeros,logreg,MKS,T1,49.099,31.532,81.882
+aug,floor/zeros,logreg,MKS,T2,53.306,39.944,54.013
+aug,floor/zeros,logreg,MKS,T3,51.867,23.1,73.517
+aug,floor/zeros,logreg,MK,T1,50.901,50.0,48.526
+aug,floor/zeros,logreg,MK,T2,54.266,71.037,21.151
+aug,floor/zeros,logreg,MK,T3,54.45,40.95,51.033
+aug,floor/zeros,logreg,MS,T1,46.35,31.081,82.267
+aug,floor/zeros,logreg,MS,T2,52.481,30.537,64.16
+aug,floor/zeros,logreg,MS,T3,47.067,25.783,76.783
+aug,floor/zeros,logreg,KS,T1,39.384,36.486,81.581
+aug,floor/zeros,logreg,KS,T2,53.811,42.907,49.571
+aug,floor/zeros,logreg,KS,T3,54.883,21.1,70.5
+aug,scalars (8),hgb,MKS,T1,26.126,68.919,78.634
+aug,scalars (8),hgb,MKS,T2,41.393,71.389,41.898
+aug,scalars (8),hgb,MKS,T3,41.433,53.083,63.867
+aug,scalars (8),hgb,MK,T1,35.135,55.856,78.299
+aug,scalars (8),hgb,MK,T2,36.951,75.259,46.896
+aug,scalars (8),hgb,MK,T3,34.567,52.3,76.533
+aug,scalars (8),hgb,MS,T1,23.874,76.126,76.038
+aug,scalars (8),hgb,MS,T2,38.314,53.278,70.066
+aug,scalars (8),hgb,MS,T3,40.433,59.55,59.567
+aug,scalars (8),hgb,KS,T1,28.378,79.73,64.518
+aug,scalars (8),hgb,KS,T2,47.926,85.778,17.163
+aug,scalars (8),hgb,KS,T3,59.767,63.983,19.283
+aug,LTAS shape < 6 kHz,hgb,MKS,T1,46.718,57.658,48.175
+aug,LTAS shape < 6 kHz,hgb,MKS,T2,44.5,89.278,16.911
+aug,LTAS shape < 6 kHz,hgb,MKS,T3,45.717,70.35,39.8
+aug,LTAS shape < 6 kHz,hgb,MK,T1,74.347,35.586,14.216
+aug,LTAS shape < 6 kHz,hgb,MK,T2,44.018,82.815,29.985
+aug,LTAS shape < 6 kHz,hgb,MK,T3,44.8,47.317,61.883
+aug,LTAS shape < 6 kHz,hgb,MS,T1,37.838,40.541,73.392
+aug,LTAS shape < 6 kHz,hgb,MS,T2,55.296,45.296,44.069
+aug,LTAS shape < 6 kHz,hgb,MS,T3,47.0,53.083,52.917
+aug,LTAS shape < 6 kHz,hgb,KS,T1,24.514,94.595,27.127
+aug,LTAS shape < 6 kHz,hgb,KS,T2,46.537,98.556,1.514
+aug,LTAS shape < 6 kHz,hgb,KS,T3,48.933,98.05,3.933
+aug,LTAS >= 7 kHz vs below,logreg,MKS,T1,59.009,49.55,30.911
+aug,LTAS >= 7 kHz vs below,logreg,MKS,T2,57.833,82.259,9.187
+aug,LTAS >= 7 kHz vs below,logreg,MKS,T3,54.667,65.817,29.533
+aug,LTAS >= 7 kHz vs below,logreg,MK,T1,61.712,45.045,27.076
+aug,LTAS >= 7 kHz vs below,logreg,MK,T2,43.759,91.852,6.815
+aug,LTAS >= 7 kHz vs below,logreg,MK,T3,50.033,83.017,29.433
+aug,LTAS >= 7 kHz vs below,logreg,MS,T1,58.272,56.757,21.936
+aug,LTAS >= 7 kHz vs below,logreg,MS,T2,59.162,76.185,12.468
+aug,LTAS >= 7 kHz vs below,logreg,MS,T3,38.533,81.683,43.7
+aug,LTAS >= 7 kHz vs below,logreg,KS,T1,50.62,53.604,45.027
+aug,LTAS >= 7 kHz vs below,logreg,KS,T2,57.395,78.759,13.276
+aug,LTAS >= 7 kHz vs below,logreg,KS,T3,66.817,46.217,22.783
+aug,LTAS shape (257),hgb,MKS,T1,48.292,60.36,45.898
+aug,LTAS shape (257),hgb,MKS,T2,47.333,92.444,9.944
+aug,LTAS shape (257),hgb,MKS,T3,27.283,93.55,39.25
+aug,LTAS shape (257),hgb,MK,T1,77.378,34.234,15.087
+aug,LTAS shape (257),hgb,MK,T2,44.826,86.889,21.454
+aug,LTAS shape (257),hgb,MK,T3,22.567,88.617,60.9
+aug,LTAS shape (257),hgb,MS,T1,43.486,38.739,69.139
+aug,LTAS shape (257),hgb,MS,T2,56.991,49.111,37.557
+aug,LTAS shape (257),hgb,MS,T3,22.483,90.75,57.85
+aug,LTAS shape (257),hgb,KS,T1,27.027,94.595,46.383
+aug,LTAS shape (257),hgb,KS,T2,43.093,99.148,1.262
+aug,LTAS shape (257),hgb,KS,T3,59.067,96.767,3.067
+aug,everything,hgb,MKS,T1,37.96,63.514,61.336
+aug,everything,hgb,MKS,T2,43.222,91.407,16.658
+aug,everything,hgb,MKS,T3,16.933,91.183,65.517
+aug,everything,hgb,MK,T1,74.775,38.288,14.216
+aug,everything,hgb,MK,T2,40.611,86.63,30.136
+aug,everything,hgb,MK,T3,14.1,88.717,80.25
+aug,everything,hgb,MS,T1,40.991,48.198,69.491
+aug,everything,hgb,MS,T2,51.037,51.833,45.684
+aug,everything,hgb,MS,T3,13.433,90.7,77.45
+aug,everything,hgb,KS,T1,27.027,94.144,58.707
+aug,everything,hgb,KS,T2,43.556,99.0,1.514
+aug,everything,hgb,KS,T3,63.8,90.167,3.967
+aug_all,"level (rms, peak, p95)",logreg,MKS,T1,30.442,76.126,64.216
+aug_all,"level (rms, peak, p95)",logreg,MKS,T2,49.571,56.926,43.715
+aug_all,"level (rms, peak, p95)",logreg,MKS,T3,57.7,49.567,33.35
+aug_all,"level (rms, peak, p95)",logreg,MK,T1,68.468,23.423,49.129
+aug_all,"level (rms, peak, p95)",logreg,MK,T2,51.035,44.667,54.922
+aug_all,"level (rms, peak, p95)",logreg,MK,T3,45.7,43.083,66.883
+aug_all,"level (rms, peak, p95)",logreg,MS,T1,27.027,82.432,61.47
+aug_all,"level (rms, peak, p95)",logreg,MS,T2,48.511,62.148,39.576
+aug_all,"level (rms, peak, p95)",logreg,MS,T3,59.017,53.033,26.6
+aug_all,"level (rms, peak, p95)",logreg,KS,T1,28.952,86.486,57.468
+aug_all,"level (rms, peak, p95)",logreg,KS,T2,48.763,68.352,33.064
+aug_all,"level (rms, peak, p95)",logreg,KS,T3,58.267,59.733,21.717
+aug_all,floor/zeros,logreg,MKS,T1,49.595,100.0,0.0
+aug_all,floor/zeros,logreg,MKS,T2,48.529,100.0,0.05
+aug_all,floor/zeros,logreg,MKS,T3,49.945,100.0,0.0
+aug_all,floor/zeros,logreg,MK,T1,48.426,0.0,100.0
+aug_all,floor/zeros,logreg,MK,T2,52.246,0.0,100.0
+aug_all,floor/zeros,logreg,MK,T3,52.1,0.0,100.0
+aug_all,floor/zeros,logreg,MS,T1,48.426,0.0,100.0
+aug_all,floor/zeros,logreg,MS,T2,52.246,0.0,99.899
+aug_all,floor/zeros,logreg,MS,T3,52.1,0.0,100.0
+aug_all,floor/zeros,logreg,KS,T1,49.545,0.0,100.0
+aug_all,floor/zeros,logreg,KS,T2,52.335,0.0,99.95
+aug_all,floor/zeros,logreg,KS,T3,51.685,0.0,100.0
+aug_all,scalars (8),hgb,MKS,T1,32.82,55.856,81.815
+aug_all,scalars (8),hgb,MKS,T2,41.463,58.537,58.354
+aug_all,scalars (8),hgb,MKS,T3,43.617,39.017,71.517
+aug_all,scalars (8),hgb,MK,T1,43.243,52.703,69.022
+aug_all,scalars (8),hgb,MK,T2,36.547,77.204,46.037
+aug_all,scalars (8),hgb,MK,T3,35.917,48.833,77.15
+aug_all,scalars (8),hgb,MS,T1,31.982,73.423,61.822
+aug_all,scalars (8),hgb,MS,T2,39.071,61.87,59.818
+aug_all,scalars (8),hgb,MS,T3,43.683,51.217,60.8
+aug_all,scalars (8),hgb,KS,T1,26.126,64.414,80.442
+aug_all,scalars (8),hgb,KS,T2,48.667,62.5,39.021
+aug_all,scalars (8),hgb,KS,T3,59.383,54.483,29.367
+aug_all,LTAS shape < 6 kHz,hgb,MKS,T1,41.892,60.36,54.655
+aug_all,LTAS shape < 6 kHz,hgb,MKS,T2,43.833,89.13,15.548
+aug_all,LTAS shape < 6 kHz,hgb,MKS,T3,45.583,73.033,38.683
+aug_all,LTAS shape < 6 kHz,hgb,MK,T1,73.874,37.387,16.393
+aug_all,LTAS shape < 6 kHz,hgb,MK,T2,44.472,82.222,27.814
+aug_all,LTAS shape < 6 kHz,hgb,MK,T3,45.433,46.633,60.883
+aug_all,LTAS shape < 6 kHz,hgb,MS,T1,39.189,39.64,71.885
+aug_all,LTAS shape < 6 kHz,hgb,MS,T2,55.741,44.333,44.069
+aug_all,LTAS shape < 6 kHz,hgb,MS,T3,47.25,52.983,52.4
+aug_all,LTAS shape < 6 kHz,hgb,KS,T1,25.251,95.946,27.914
+aug_all,LTAS shape < 6 kHz,hgb,KS,T2,46.946,98.259,1.514
+aug_all,LTAS shape < 6 kHz,hgb,KS,T3,48.033,97.833,4.133
+aug_all,LTAS >= 7 kHz vs below,logreg,MKS,T1,55.405,49.099,37.24
+aug_all,LTAS >= 7 kHz vs below,logreg,MKS,T2,62.241,99.889,0.858
+aug_all,LTAS >= 7 kHz vs below,logreg,MKS,T3,86.617,52.367,6.65
+aug_all,LTAS >= 7 kHz vs below,logreg,MK,T1,55.405,50.45,28.416
+aug_all,LTAS >= 7 kHz vs below,logreg,MK,T2,54.63,100.0,0.505
+aug_all,LTAS >= 7 kHz vs below,logreg,MK,T3,90.667,53.0,5.65
+aug_all,LTAS >= 7 kHz vs below,logreg,MS,T1,55.405,53.604,33.925
+aug_all,LTAS >= 7 kHz vs below,logreg,MS,T2,57.092,99.944,0.808
+aug_all,LTAS >= 7 kHz vs below,logreg,MS,T3,87.767,59.5,6.333
+aug_all,LTAS >= 7 kHz vs below,logreg,KS,T1,44.96,49.55,60.047
+aug_all,LTAS >= 7 kHz vs below,logreg,KS,T2,53.926,0.0,99.899
+aug_all,LTAS >= 7 kHz vs below,logreg,KS,T3,14.133,48.6,92.117
+aug_all,LTAS shape (257),hgb,MKS,T1,41.745,63.514,53.366
+aug_all,LTAS shape (257),hgb,MKS,T2,48.713,97.963,2.877
+aug_all,LTAS shape (257),hgb,MKS,T3,59.283,73.15,20.067
+aug_all,LTAS shape (257),hgb,MK,T1,72.072,41.892,10.566
+aug_all,LTAS shape (257),hgb,MK,T2,47.407,98.611,2.272
+aug_all,LTAS shape (257),hgb,MK,T3,64.95,51.833,26.033
+aug_all,LTAS shape (257),hgb,MS,T1,37.838,40.991,71.082
+aug_all,LTAS shape (257),hgb,MS,T2,59.852,87.093,5.704
+aug_all,LTAS shape (257),hgb,MS,T3,63.233,59.4,26.233
+aug_all,LTAS shape (257),hgb,KS,T1,27.043,95.045,40.606
+aug_all,LTAS shape (257),hgb,KS,T2,44.725,98.852,1.413
+aug_all,LTAS shape (257),hgb,KS,T3,55.55,97.283,3.283
+aug_all,everything,hgb,MKS,T1,39.64,56.757,63.798
+aug_all,everything,hgb,MKS,T2,42.756,96.278,6.815
+aug_all,everything,hgb,MKS,T3,43.917,67.433,46.3
+aug_all,everything,hgb,MK,T1,55.856,45.495,41.829
+aug_all,everything,hgb,MK,T2,41.481,95.889,11.005
+aug_all,everything,hgb,MK,T3,51.383,38.967,55.867
+aug_all,everything,hgb,MS,T1,36.839,46.847,72.622
+aug_all,everything,hgb,MS,T2,52.196,87.481,9.44
+aug_all,everything,hgb,MS,T3,50.133,53.65,47.117
+aug_all,everything,hgb,KS,T1,25.225,92.342,48.459
+aug_all,everything,hgb,KS,T2,43.574,98.611,1.817
+aug_all,everything,hgb,KS,T3,55.717,95.567,4.467

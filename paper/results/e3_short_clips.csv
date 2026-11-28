@@ -1,0 +1,301 @@
+﻿set,model,cond,subset,n_real,n_fake,eer,real_as_real,fake_as_fake
+T1,lcnn,clean,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn,clean,long (>=4 s),396,390,0.25,99.75,100.0
+T1,specrnet,clean,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,specrnet,clean,long (>=4 s),396,390,0.25,99.49,100.0
+T1,lcnn_musan,clean,"short (<4 s, zero-padded)",95,101,0.99,98.95,100.0
+T1,lcnn_musan,clean,long (>=4 s),396,390,0.0,97.47,100.0
+T1,lcnn_codec,clean,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,lcnn_codec,clean,long (>=4 s),396,390,0.25,98.74,100.0
+T1,lcnn_both,clean,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,lcnn_both,clean,long (>=4 s),396,390,0.0,98.23,100.0
+T1,specrnet_musan,clean,"short (<4 s, zero-padded)",95,101,0.99,87.37,100.0
+T1,specrnet_musan,clean,long (>=4 s),396,390,0.0,95.2,100.0
+T1,specrnet_codec,clean,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,specrnet_codec,clean,long (>=4 s),396,390,0.0,97.22,100.0
+T1,specrnet_both,clean,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,specrnet_both,clean,long (>=4 s),396,390,0.0,99.75,100.0
+T1,rawnet2,clean,"short (<4 s, zero-padded)",95,101,0.99,93.68,100.0
+T1,rawnet2,clean,long (>=4 s),396,390,0.76,96.97,100.0
+T1,aasist,clean,"short (<4 s, zero-padded)",95,101,3.16,82.11,100.0
+T1,aasist,clean,long (>=4 s),396,390,2.16,87.88,99.74
+T1,lcnn,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn,repeat_pad,long (>=4 s),396,390,0.25,99.75,100.0
+T1,specrnet,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,specrnet,repeat_pad,long (>=4 s),396,390,0.25,99.49,100.0
+T1,lcnn_musan,repeat_pad,"short (<4 s, zero-padded)",95,101,0.99,98.95,100.0
+T1,lcnn_musan,repeat_pad,long (>=4 s),396,390,0.0,97.47,100.0
+T1,lcnn_codec,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,lcnn_codec,repeat_pad,long (>=4 s),396,390,0.25,98.74,100.0
+T1,lcnn_both,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn_both,repeat_pad,long (>=4 s),396,390,0.0,98.23,100.0
+T1,specrnet_musan,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,88.42,100.0
+T1,specrnet_musan,repeat_pad,long (>=4 s),396,390,0.0,95.2,100.0
+T1,specrnet_codec,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,specrnet_codec,repeat_pad,long (>=4 s),396,390,0.0,97.22,100.0
+T1,specrnet_both,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,specrnet_both,repeat_pad,long (>=4 s),396,390,0.0,99.75,100.0
+T1,rawnet2,repeat_pad,"short (<4 s, zero-padded)",95,101,0.0,94.74,100.0
+T1,rawnet2,repeat_pad,long (>=4 s),396,390,0.76,96.97,100.0
+T1,aasist,repeat_pad,"short (<4 s, zero-padded)",95,101,4.21,83.16,100.0
+T1,aasist,repeat_pad,long (>=4 s),396,390,2.16,87.88,99.74
+T1,lcnn,zeros_dither,"short (<4 s, zero-padded)",95,101,0.0,100.0,93.07
+T1,lcnn,zeros_dither,long (>=4 s),396,390,0.25,99.75,100.0
+T1,specrnet,zeros_dither,"short (<4 s, zero-padded)",95,101,5.26,94.74,97.03
+T1,specrnet,zeros_dither,long (>=4 s),396,390,0.51,98.74,100.0
+T1,lcnn_musan,zeros_dither,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn_musan,zeros_dither,long (>=4 s),396,390,0.0,97.73,100.0
+T1,lcnn_codec,zeros_dither,"short (<4 s, zero-padded)",95,101,0.0,100.0,96.04
+T1,lcnn_codec,zeros_dither,long (>=4 s),396,390,0.25,98.99,100.0
+T1,lcnn_both,zeros_dither,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn_both,zeros_dither,long (>=4 s),396,390,0.0,98.99,100.0
+T1,specrnet_musan,zeros_dither,"short (<4 s, zero-padded)",95,101,0.99,94.74,100.0
+T1,specrnet_musan,zeros_dither,long (>=4 s),396,390,0.0,95.71,100.0
+T1,specrnet_codec,zeros_dither,"short (<4 s, zero-padded)",95,101,11.58,96.84,79.21
+T1,specrnet_codec,zeros_dither,long (>=4 s),396,390,0.51,96.21,100.0
+T1,specrnet_both,zeros_dither,"short (<4 s, zero-padded)",95,101,0.0,97.89,100.0
+T1,specrnet_both,zeros_dither,long (>=4 s),396,390,0.0,99.75,100.0
+T1,rawnet2,zeros_dither,"short (<4 s, zero-padded)",95,101,0.0,100.0,99.01
+T1,rawnet2,zeros_dither,long (>=4 s),396,390,0.51,98.23,100.0
+T1,aasist,zeros_dither,"short (<4 s, zero-padded)",95,101,3.16,76.84,100.0
+T1,aasist,zeros_dither,long (>=4 s),396,390,2.05,87.88,99.74
+T1,lcnn,gate_to_zero,"short (<4 s, zero-padded)",95,101,1.05,100.0,97.03
+T1,lcnn,gate_to_zero,long (>=4 s),396,390,1.54,99.49,94.62
+T1,specrnet,gate_to_zero,"short (<4 s, zero-padded)",95,101,3.16,100.0,87.13
+T1,specrnet,gate_to_zero,long (>=4 s),396,390,2.27,99.49,92.56
+T1,lcnn_musan,gate_to_zero,"short (<4 s, zero-padded)",95,101,1.98,100.0,98.02
+T1,lcnn_musan,gate_to_zero,long (>=4 s),396,390,0.77,98.99,99.49
+T1,lcnn_codec,gate_to_zero,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,lcnn_codec,gate_to_zero,long (>=4 s),396,390,0.51,99.24,100.0
+T1,lcnn_both,gate_to_zero,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn_both,gate_to_zero,long (>=4 s),396,390,0.76,99.24,99.23
+T1,specrnet_musan,gate_to_zero,"short (<4 s, zero-padded)",95,101,1.98,97.89,99.01
+T1,specrnet_musan,gate_to_zero,long (>=4 s),396,390,0.77,97.98,100.0
+T1,specrnet_codec,gate_to_zero,"short (<4 s, zero-padded)",95,101,2.97,100.0,93.07
+T1,specrnet_codec,gate_to_zero,long (>=4 s),396,390,2.05,98.48,97.95
+T1,specrnet_both,gate_to_zero,"short (<4 s, zero-padded)",95,101,0.0,100.0,97.03
+T1,specrnet_both,gate_to_zero,long (>=4 s),396,390,0.76,100.0,96.41
+T1,rawnet2,gate_to_zero,"short (<4 s, zero-padded)",95,101,0.99,98.95,100.0
+T1,rawnet2,gate_to_zero,long (>=4 s),396,390,0.26,98.99,100.0
+T1,aasist,gate_to_zero,"short (<4 s, zero-padded)",95,101,5.26,93.68,97.03
+T1,aasist,gate_to_zero,long (>=4 s),396,390,4.8,94.44,96.41
+T1,lcnn,trim_sil,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,lcnn,trim_sil,long (>=4 s),396,390,0.25,98.74,100.0
+T1,specrnet,trim_sil,"short (<4 s, zero-padded)",95,101,0.99,100.0,99.01
+T1,specrnet,trim_sil,long (>=4 s),396,390,0.26,99.49,100.0
+T1,lcnn_musan,trim_sil,"short (<4 s, zero-padded)",95,101,0.0,100.0,100.0
+T1,lcnn_musan,trim_sil,long (>=4 s),396,390,0.25,97.98,100.0
+T1,lcnn_codec,trim_sil,"short (<4 s, zero-padded)",95,101,0.0,89.47,100.0
+T1,lcnn_codec,trim_sil,long (>=4 s),396,390,0.0,97.47,100.0
+T1,lcnn_both,trim_sil,"short (<4 s, zero-padded)",95,101,0.0,96.84,100.0
+T1,lcnn_both,trim_sil,long (>=4 s),396,390,0.0,97.98,100.0
+T1,specrnet_musan,trim_sil,"short (<4 s, zero-padded)",95,101,1.05,91.58,100.0
+T1,specrnet_musan,trim_sil,long (>=4 s),396,390,0.26,95.2,100.0
+T1,specrnet_codec,trim_sil,"short (<4 s, zero-padded)",95,101,1.98,96.84,99.01
+T1,specrnet_codec,trim_sil,long (>=4 s),396,390,0.26,97.73,100.0
+T1,specrnet_both,trim_sil,"short (<4 s, zero-padded)",95,101,0.0,98.95,100.0
+T1,specrnet_both,trim_sil,long (>=4 s),396,390,0.0,99.49,100.0
+T1,rawnet2,trim_sil,"short (<4 s, zero-padded)",95,101,0.99,91.58,100.0
+T1,rawnet2,trim_sil,long (>=4 s),396,390,0.77,96.97,100.0
+T1,aasist,trim_sil,"short (<4 s, zero-padded)",95,101,4.21,86.32,100.0
+T1,aasist,trim_sil,long (>=4 s),396,390,1.79,89.9,99.49
+T2,lcnn,clean,"short (<4 s, zero-padded)",663,739,0.27,100.0,98.51
+T2,lcnn,clean,long (>=4 s),1837,1724,0.16,100.0,99.65
+T2,specrnet,clean,"short (<4 s, zero-padded)",663,739,0.41,99.85,97.83
+T2,specrnet,clean,long (>=4 s),1837,1724,0.11,100.0,99.65
+T2,lcnn_musan,clean,"short (<4 s, zero-padded)",663,739,0.6,96.98,100.0
+T2,lcnn_musan,clean,long (>=4 s),1837,1724,0.17,98.64,100.0
+T2,lcnn_codec,clean,"short (<4 s, zero-padded)",663,739,0.0,99.85,100.0
+T2,lcnn_codec,clean,long (>=4 s),1837,1724,0.12,99.73,99.94
+T2,lcnn_both,clean,"short (<4 s, zero-padded)",663,739,0.75,100.0,95.81
+T2,lcnn_both,clean,long (>=4 s),1837,1724,0.12,100.0,99.36
+T2,specrnet_musan,clean,"short (<4 s, zero-padded)",663,739,1.06,99.25,98.78
+T2,specrnet_musan,clean,long (>=4 s),1837,1724,0.38,97.77,99.94
+T2,specrnet_codec,clean,"short (<4 s, zero-padded)",663,739,0.3,99.7,99.59
+T2,specrnet_codec,clean,long (>=4 s),1837,1724,0.12,99.78,99.88
+T2,specrnet_both,clean,"short (<4 s, zero-padded)",663,739,0.81,99.7,98.38
+T2,specrnet_both,clean,long (>=4 s),1837,1724,0.17,99.46,100.0
+T2,rawnet2,clean,"short (<4 s, zero-padded)",663,739,1.35,98.64,99.19
+T2,rawnet2,clean,long (>=4 s),1837,1724,0.11,99.89,99.94
+T2,aasist,clean,"short (<4 s, zero-padded)",663,739,2.87,99.25,93.23
+T2,aasist,clean,long (>=4 s),1837,1724,0.99,99.67,97.56
+T2,lcnn,repeat_pad,"short (<4 s, zero-padded)",663,739,0.3,99.7,99.05
+T2,lcnn,repeat_pad,long (>=4 s),1837,1724,0.16,100.0,99.65
+T2,specrnet,repeat_pad,"short (<4 s, zero-padded)",663,739,0.45,99.7,96.89
+T2,specrnet,repeat_pad,long (>=4 s),1837,1724,0.11,100.0,99.65
+T2,lcnn_musan,repeat_pad,"short (<4 s, zero-padded)",663,739,0.54,97.59,100.0
+T2,lcnn_musan,repeat_pad,long (>=4 s),1837,1724,0.17,98.64,100.0
+T2,lcnn_codec,repeat_pad,"short (<4 s, zero-padded)",663,739,0.15,99.7,100.0
+T2,lcnn_codec,repeat_pad,long (>=4 s),1837,1724,0.12,99.73,99.94
+T2,lcnn_both,repeat_pad,"short (<4 s, zero-padded)",663,739,0.81,99.85,95.94
+T2,lcnn_both,repeat_pad,long (>=4 s),1837,1724,0.12,100.0,99.36
+T2,specrnet_musan,repeat_pad,"short (<4 s, zero-padded)",663,739,1.08,98.94,98.92
+T2,specrnet_musan,repeat_pad,long (>=4 s),1837,1724,0.38,97.77,99.94
+T2,specrnet_codec,repeat_pad,"short (<4 s, zero-padded)",663,739,0.68,99.7,98.24
+T2,specrnet_codec,repeat_pad,long (>=4 s),1837,1724,0.12,99.78,99.88
+T2,specrnet_both,repeat_pad,"short (<4 s, zero-padded)",663,739,0.9,99.1,98.65
+T2,specrnet_both,repeat_pad,long (>=4 s),1837,1724,0.17,99.46,100.0
+T2,rawnet2,repeat_pad,"short (<4 s, zero-padded)",663,739,1.21,99.1,98.65
+T2,rawnet2,repeat_pad,long (>=4 s),1837,1724,0.11,99.89,99.94
+T2,aasist,repeat_pad,"short (<4 s, zero-padded)",663,739,2.3,98.64,95.13
+T2,aasist,repeat_pad,long (>=4 s),1837,1724,0.99,99.67,97.56
+T2,lcnn,zeros_dither,"short (<4 s, zero-padded)",663,739,1.81,99.55,91.75
+T2,lcnn,zeros_dither,long (>=4 s),1837,1724,0.17,100.0,99.59
+T2,specrnet,zeros_dither,"short (<4 s, zero-padded)",663,739,1.62,99.55,93.1
+T2,specrnet,zeros_dither,long (>=4 s),1837,1724,0.22,100.0,98.9
+T2,lcnn_musan,zeros_dither,"short (<4 s, zero-padded)",663,739,4.06,96.83,95.26
+T2,lcnn_musan,zeros_dither,long (>=4 s),1837,1724,1.09,98.8,99.01
+T2,lcnn_codec,zeros_dither,"short (<4 s, zero-padded)",663,739,3.38,98.94,94.05
+T2,lcnn_codec,zeros_dither,long (>=4 s),1837,1724,0.12,99.84,99.88
+T2,lcnn_both,zeros_dither,"short (<4 s, zero-padded)",663,739,1.06,100.0,94.59
+T2,lcnn_both,zeros_dither,long (>=4 s),1837,1724,0.12,100.0,99.42
+T2,specrnet_musan,zeros_dither,"short (<4 s, zero-padded)",663,739,1.62,99.4,96.35
+T2,specrnet_musan,zeros_dither,long (>=4 s),1837,1724,0.46,97.77,99.77
+T2,specrnet_codec,zeros_dither,"short (<4 s, zero-padded)",663,739,3.52,99.1,90.66
+T2,specrnet_codec,zeros_dither,long (>=4 s),1837,1724,0.35,99.84,99.42
+T2,specrnet_both,zeros_dither,"short (<4 s, zero-padded)",663,739,1.21,99.7,97.56
+T2,specrnet_both,zeros_dither,long (>=4 s),1837,1724,0.16,99.51,99.94
+T2,rawnet2,zeros_dither,"short (<4 s, zero-padded)",663,739,2.44,100.0,81.87
+T2,rawnet2,zeros_dither,long (>=4 s),1837,1724,0.45,99.95,97.16
+T2,aasist,zeros_dither,"short (<4 s, zero-padded)",663,739,3.11,97.74,95.94
+T2,aasist,zeros_dither,long (>=4 s),1837,1724,1.04,99.67,97.56
+T2,lcnn,gate_to_zero,"short (<4 s, zero-padded)",663,739,5.28,91.4,96.62
+T2,lcnn,gate_to_zero,long (>=4 s),1837,1724,3.97,85.63,98.78
+T2,specrnet,gate_to_zero,"short (<4 s, zero-padded)",663,739,6.33,98.49,85.79
+T2,specrnet,gate_to_zero,long (>=4 s),1837,1724,3.36,98.37,94.55
+T2,lcnn_musan,gate_to_zero,"short (<4 s, zero-padded)",663,739,5.01,85.67,98.38
+T2,lcnn_musan,gate_to_zero,long (>=4 s),1837,1724,2.61,84.43,99.94
+T2,lcnn_codec,gate_to_zero,"short (<4 s, zero-padded)",663,739,9.2,63.35,98.51
+T2,lcnn_codec,gate_to_zero,long (>=4 s),1837,1724,6.38,76.16,99.48
+T2,lcnn_both,gate_to_zero,"short (<4 s, zero-padded)",663,739,3.38,98.64,90.26
+T2,lcnn_both,gate_to_zero,long (>=4 s),1837,1724,2.23,98.8,96.52
+T2,specrnet_musan,gate_to_zero,"short (<4 s, zero-padded)",663,739,2.3,98.94,95.81
+T2,specrnet_musan,gate_to_zero,long (>=4 s),1837,1724,0.93,97.82,99.59
+T2,specrnet_codec,gate_to_zero,"short (<4 s, zero-padded)",663,739,3.92,99.25,87.96
+T2,specrnet_codec,gate_to_zero,long (>=4 s),1837,1724,1.57,99.51,94.72
+T2,specrnet_both,gate_to_zero,"short (<4 s, zero-padded)",663,739,1.89,99.85,82.27
+T2,specrnet_both,gate_to_zero,long (>=4 s),1837,1724,0.65,99.95,94.43
+T2,rawnet2,gate_to_zero,"short (<4 s, zero-padded)",663,739,2.17,99.4,90.93
+T2,rawnet2,gate_to_zero,long (>=4 s),1837,1724,0.87,100.0,93.27
+T2,aasist,gate_to_zero,"short (<4 s, zero-padded)",663,739,8.27,98.94,73.61
+T2,aasist,gate_to_zero,long (>=4 s),1837,1724,2.67,99.73,92.29
+T2,lcnn,trim_sil,"short (<4 s, zero-padded)",663,739,1.51,97.29,99.46
+T2,lcnn,trim_sil,long (>=4 s),1837,1724,0.23,99.95,99.71
+T2,specrnet,trim_sil,"short (<4 s, zero-padded)",663,739,3.02,94.42,97.97
+T2,specrnet,trim_sil,long (>=4 s),1837,1724,0.06,100.0,99.48
+T2,lcnn_musan,trim_sil,"short (<4 s, zero-padded)",663,739,3.02,78.28,100.0
+T2,lcnn_musan,trim_sil,long (>=4 s),1837,1724,0.12,98.58,100.0
+T2,lcnn_codec,trim_sil,"short (<4 s, zero-padded)",663,739,1.35,93.36,99.59
+T2,lcnn_codec,trim_sil,long (>=4 s),1837,1724,0.06,99.62,100.0
+T2,lcnn_both,trim_sil,"short (<4 s, zero-padded)",663,739,1.51,98.49,98.51
+T2,lcnn_both,trim_sil,long (>=4 s),1837,1724,0.16,100.0,99.54
+T2,specrnet_musan,trim_sil,"short (<4 s, zero-padded)",663,739,1.89,96.83,99.05
+T2,specrnet_musan,trim_sil,long (>=4 s),1837,1724,0.51,97.99,99.94
+T2,specrnet_codec,trim_sil,"short (<4 s, zero-padded)",663,739,1.96,96.83,98.51
+T2,specrnet_codec,trim_sil,long (>=4 s),1837,1724,0.12,99.84,99.88
+T2,specrnet_both,trim_sil,"short (<4 s, zero-padded)",663,739,1.76,97.89,98.92
+T2,specrnet_both,trim_sil,long (>=4 s),1837,1724,0.11,99.78,100.0
+T2,rawnet2,trim_sil,"short (<4 s, zero-padded)",663,739,1.51,96.38,99.86
+T2,rawnet2,trim_sil,long (>=4 s),1837,1724,0.11,99.95,99.88
+T2,aasist,trim_sil,"short (<4 s, zero-padded)",663,739,5.73,96.68,91.34
+T2,aasist,trim_sil,long (>=4 s),1837,1724,1.03,99.78,97.85
+T3,lcnn,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,lcnn,clean,long (>=4 s),2158,2072,0.0,100.0,99.95
+T3,specrnet,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,specrnet,clean,long (>=4 s),2158,2072,0.0,100.0,99.61
+T3,lcnn_musan,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,100.0
+T3,lcnn_musan,clean,long (>=4 s),2158,2072,0.0,100.0,99.95
+T3,lcnn_codec,clean,"short (<4 s, zero-padded)",342,428,0.29,99.71,99.77
+T3,lcnn_codec,clean,long (>=4 s),2158,2072,0.0,100.0,100.0
+T3,lcnn_both,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,lcnn_both,clean,long (>=4 s),2158,2072,0.0,100.0,99.81
+T3,specrnet_musan,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,100.0
+T3,specrnet_musan,clean,long (>=4 s),2158,2072,0.05,99.77,100.0
+T3,specrnet_codec,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,100.0
+T3,specrnet_codec,clean,long (>=4 s),2158,2072,0.0,100.0,99.9
+T3,specrnet_both,clean,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,specrnet_both,clean,long (>=4 s),2158,2072,0.05,100.0,99.9
+T3,rawnet2,clean,"short (<4 s, zero-padded)",342,428,0.23,99.71,99.77
+T3,rawnet2,clean,long (>=4 s),2158,2072,0.34,99.81,99.52
+T3,aasist,clean,"short (<4 s, zero-padded)",342,428,0.88,100.0,96.73
+T3,aasist,clean,long (>=4 s),2158,2072,0.53,99.86,98.84
+T3,lcnn,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,lcnn,repeat_pad,long (>=4 s),2158,2072,0.0,100.0,99.95
+T3,specrnet,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.53
+T3,specrnet,repeat_pad,long (>=4 s),2158,2072,0.0,100.0,99.61
+T3,lcnn_musan,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,100.0
+T3,lcnn_musan,repeat_pad,long (>=4 s),2158,2072,0.0,100.0,99.95
+T3,lcnn_codec,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,lcnn_codec,repeat_pad,long (>=4 s),2158,2072,0.0,100.0,100.0
+T3,lcnn_both,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.3
+T3,lcnn_both,repeat_pad,long (>=4 s),2158,2072,0.0,100.0,99.81
+T3,specrnet_musan,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.77
+T3,specrnet_musan,repeat_pad,long (>=4 s),2158,2072,0.05,99.77,100.0
+T3,specrnet_codec,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,100.0
+T3,specrnet_codec,repeat_pad,long (>=4 s),2158,2072,0.0,100.0,99.9
+T3,specrnet_both,repeat_pad,"short (<4 s, zero-padded)",342,428,0.0,100.0,100.0
+T3,specrnet_both,repeat_pad,long (>=4 s),2158,2072,0.05,100.0,99.9
+T3,rawnet2,repeat_pad,"short (<4 s, zero-padded)",342,428,0.58,99.71,99.3
+T3,rawnet2,repeat_pad,long (>=4 s),2158,2072,0.34,99.81,99.52
+T3,aasist,repeat_pad,"short (<4 s, zero-padded)",342,428,0.58,99.71,98.36
+T3,aasist,repeat_pad,long (>=4 s),2158,2072,0.53,99.86,98.84
+T3,lcnn,zeros_dither,"short (<4 s, zero-padded)",342,428,0.58,100.0,90.65
+T3,lcnn,zeros_dither,long (>=4 s),2158,2072,0.0,100.0,99.81
+T3,specrnet,zeros_dither,"short (<4 s, zero-padded)",342,428,1.17,100.0,94.16
+T3,specrnet,zeros_dither,long (>=4 s),2158,2072,0.1,100.0,99.23
+T3,lcnn_musan,zeros_dither,"short (<4 s, zero-padded)",342,428,0.23,100.0,99.07
+T3,lcnn_musan,zeros_dither,long (>=4 s),2158,2072,0.0,100.0,99.95
+T3,lcnn_codec,zeros_dither,"short (<4 s, zero-padded)",342,428,0.58,99.71,97.66
+T3,lcnn_codec,zeros_dither,long (>=4 s),2158,2072,0.05,100.0,99.95
+T3,lcnn_both,zeros_dither,"short (<4 s, zero-padded)",342,428,0.29,100.0,99.07
+T3,lcnn_both,zeros_dither,long (>=4 s),2158,2072,0.0,100.0,99.81
+T3,specrnet_musan,zeros_dither,"short (<4 s, zero-padded)",342,428,0.88,99.12,98.83
+T3,specrnet_musan,zeros_dither,long (>=4 s),2158,2072,0.05,99.77,100.0
+T3,specrnet_codec,zeros_dither,"short (<4 s, zero-padded)",342,428,1.46,99.71,93.46
+T3,specrnet_codec,zeros_dither,long (>=4 s),2158,2072,0.05,100.0,99.71
+T3,specrnet_both,zeros_dither,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.53
+T3,specrnet_both,zeros_dither,long (>=4 s),2158,2072,0.05,100.0,99.9
+T3,rawnet2,zeros_dither,"short (<4 s, zero-padded)",342,428,0.88,100.0,81.07
+T3,rawnet2,zeros_dither,long (>=4 s),2158,2072,0.28,99.95,96.62
+T3,aasist,zeros_dither,"short (<4 s, zero-padded)",342,428,0.7,100.0,97.9
+T3,aasist,zeros_dither,long (>=4 s),2158,2072,0.53,99.86,98.84
+T3,lcnn,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.0,100.0,95.09
+T3,lcnn,gate_to_zero,long (>=4 s),2158,2072,0.19,100.0,97.3
+T3,specrnet,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.29,100.0,85.75
+T3,specrnet,gate_to_zero,long (>=4 s),2158,2072,0.34,100.0,90.54
+T3,lcnn_musan,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.0,100.0,98.83
+T3,lcnn_musan,gate_to_zero,long (>=4 s),2158,2072,0.05,100.0,98.84
+T3,lcnn_codec,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.29,99.71,98.6
+T3,lcnn_codec,gate_to_zero,long (>=4 s),2158,2072,0.53,99.63,99.47
+T3,lcnn_both,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.29,100.0,93.69
+T3,lcnn_both,gate_to_zero,long (>=4 s),2158,2072,0.14,100.0,95.9
+T3,specrnet_musan,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.0,100.0,99.53
+T3,specrnet_musan,gate_to_zero,long (>=4 s),2158,2072,0.24,99.95,99.13
+T3,specrnet_codec,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.23,100.0,91.82
+T3,specrnet_codec,gate_to_zero,long (>=4 s),2158,2072,0.6,100.0,92.71
+T3,specrnet_both,gate_to_zero,"short (<4 s, zero-padded)",342,428,0.0,100.0,87.38
+T3,specrnet_both,gate_to_zero,long (>=4 s),2158,2072,0.28,100.0,89.24
+T3,rawnet2,gate_to_zero,"short (<4 s, zero-padded)",342,428,2.05,100.0,88.08
+T3,rawnet2,gate_to_zero,long (>=4 s),2158,2072,1.51,99.95,85.76
+T3,aasist,gate_to_zero,"short (<4 s, zero-padded)",342,428,4.67,100.0,73.6
+T3,aasist,gate_to_zero,long (>=4 s),2158,2072,1.6,99.91,87.84
+T3,lcnn,trim_sil,"short (<4 s, zero-padded)",342,428,1.17,99.42,98.83
+T3,lcnn,trim_sil,long (>=4 s),2158,2072,0.0,100.0,99.9
+T3,specrnet,trim_sil,"short (<4 s, zero-padded)",342,428,1.4,99.71,97.9
+T3,specrnet,trim_sil,long (>=4 s),2158,2072,0.0,100.0,99.66
+T3,lcnn_musan,trim_sil,"short (<4 s, zero-padded)",342,428,0.47,98.83,99.77
+T3,lcnn_musan,trim_sil,long (>=4 s),2158,2072,0.0,100.0,100.0
+T3,lcnn_codec,trim_sil,"short (<4 s, zero-padded)",342,428,2.8,91.81,99.77
+T3,lcnn_codec,trim_sil,long (>=4 s),2158,2072,0.0,100.0,99.95
+T3,lcnn_both,trim_sil,"short (<4 s, zero-padded)",342,428,2.63,92.69,99.3
+T3,lcnn_both,trim_sil,long (>=4 s),2158,2072,0.0,100.0,99.9
+T3,specrnet_musan,trim_sil,"short (<4 s, zero-padded)",342,428,0.88,98.54,99.3
+T3,specrnet_musan,trim_sil,long (>=4 s),2158,2072,0.05,99.86,100.0
+T3,specrnet_codec,trim_sil,"short (<4 s, zero-padded)",342,428,2.63,94.44,99.3
+T3,specrnet_codec,trim_sil,long (>=4 s),2158,2072,0.0,100.0,99.9
+T3,specrnet_both,trim_sil,"short (<4 s, zero-padded)",342,428,0.58,99.71,99.3
+T3,specrnet_both,trim_sil,long (>=4 s),2158,2072,0.05,100.0,99.95
+T3,rawnet2,trim_sil,"short (<4 s, zero-padded)",342,428,1.46,98.25,99.77
+T3,rawnet2,trim_sil,long (>=4 s),2158,2072,0.19,99.86,99.57
+T3,aasist,trim_sil,"short (<4 s, zero-padded)",342,428,4.39,97.95,91.59
+T3,aasist,trim_sil,long (>=4 s),2158,2072,0.48,99.81,98.99

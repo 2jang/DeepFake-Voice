@@ -1,0 +1,33 @@
+experiment: lcnn_MS_aug_all_s0
+data_combo: MS
+model:
+  name: lcnn
+data:
+  train_manifest: manifests/v3/MS/train.csv
+  dev_manifest: manifests/v3/MS/dev.csv
+  eval_manifests:
+    T1: manifests/v3/T1_S.csv
+    T2: manifests/v3/T2_K.csv
+    T3: manifests/v3/T3_M.csv
+  num_samples: 64000
+  num_workers: 4
+training:
+  optimizer: adam
+  lr: 0.0001
+  batch_size: 64
+  epochs: 10
+  early_stopping_patience: 10
+  weight_decay: 0.0001
+  class_weights:
+  - 1.0
+  - 1.0
+seed: 0
+output_root: experiments/e5
+compile: false
+format_aug:
+  band:
+    prob: 1.0
+  level:
+    prob: 1.0
+  floor:
+    prob: 1.0

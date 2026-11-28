@@ -1,0 +1,61 @@
+﻿system,role,sources,names,files,used_train,used_dev,used_test
+azzurra_voice,train,mlaad,Azzurra-Voice,994,81,0,0
+bark,train,mlaad,bark | suno/bark | suno/bark-small,33193,18619,5465,0
+carotts,train,mlaad,CaroTTS,990,432,76,0
+cartesia_ai_sonic_3,train,mlaad,Cartesia.ai (Sonic-3),1977,1011,284,0
+cosyvoice,train,sfmd,CosyVoice,30375,28872,1503,0
+deepgram,train,mlaad,DeepGram,1988,1200,182,0
+dia,test,mlaad,Nari Dia-1.6B | Nari Dia2,1981,0,0,499
+edge_tts,train,mlaad+sfmd,Edge-TTS | EdgeTTS,37670,29064,3570,0
+f5_tts,test,mlaad,IndicF5 | e2-tts | f5-tts,5922,0,0,1461
+fast_pitch,test,mlaad,fast_pitch,991,0,0,255
+fireredtts,train,mlaad,FireRedTTS,1974,1086,447,0
+fish_speech,train,mlaad,FishTTS | Openaudio-S1-Mini,5945,2673,1031,0
+glow_tts,train,mlaad,glow-tts,5794,2633,680,0
+google_cloud_tts,train,koaad,google_cloud_tts,3034,2750,284,0
+griffin_lim,train,mlaad,griffin_lim,7932,4483,677,0
+higgs_audio_v2,train,mlaad,Higgs-Audio-V2,3962,2146,476,0
+index_tts,train,mlaad,Index-TTS,3971,2216,784,0
+indri_tts_0_1,train,mlaad,Indri-TTS-0.1,1976,1121,368,0
+kani_tts,test,mlaad,Kani-TTS,1980,0,0,309
+kyutai_tts,train,mlaad,Kyutai-TTS,1971,1066,468,0
+llasa,test,mlaad,Llasa | Llasa-1B-Multilingual,11904,0,0,2828
+mars5,train,mlaad,Mars5,988,556,181,0
+matchatts,train,mlaad,MatchaTTS,985,543,186,0
+megatts3,train,mlaad,MegaTTS3,1984,1135,357,0
+melo_openvoice,test,mlaad+sfmd,MeloTTS | OpenVoice | OpenVoiceV2,34251,0,0,30222
+metavoice_1b,train,mlaad,Metavoice-1B,993,571,179,0
+microsoft_speecht5_tts,train,mlaad,microsoft/speecht5_tts,982,566,173,0
+microsoft_vibevoice,train,mlaad,Microsoft VibeVoice,3963,2218,732,0
+minicpm_o_2_6,test,mlaad,MiniCPM-o-2.6,1984,0,0,485
+minimax_speech_02,test,mlaad,minimax/speech-02,3952,0,0,885
+naver_news,train,koaad,naver_news,7301,6550,751,0
+neural_hmm,train,mlaad,neural_hmm | overflow,1982,1101,413,0
+neutts,test,mlaad,NeuTTS-Air | VieNeu-TTS,1984,0,0,485
+nvidia_magpie_tts,train,mlaad,NVidia Magpie-TTS,1980,971,369,0
+optispeech,train,mlaad,optispeech,984,565,186,0
+orpheus_snac,train,mlaad,Maya1 TTS | Veena | orpheus-tts-0.1-finetune,3959,2233,788,0
+outetts,train,mlaad,OuteTTS | YarnGPT,10857,6075,1249,0
+parler_tts,train,mlaad,parler_tts_large_v1 | parler_tts_mini_v0.1 | parler_tts_mini_v1,2972,1729,528,0
+qwen2_5_omni,test,mlaad,Qwen2.5-Omni,990,0,0,245
+resemble,train,mlaad,"Chatterbox | Resemble.ai (April 12th, 2025)",12870,6200,1468,0
+ringg_squirrel_tts,train,mlaad,Ringg Squirrel TTS,1978,1084,382,0
+rvc,test,mlaad,RVC,7932,0,0,1705
+seedvc,test,sfmd,SeedVC,2456,0,0,1972
+sesame_csm,train,mlaad,Sesame CSM-1B | sesame_csm,1985,1120,387,0
+soulx_podcast,train,mlaad,SoulX-Podcast,989,559,196,0
+spark_tts_0_5b,train,mlaad,Spark-TTS-0.5B,987,551,192,0
+speedy_speech,train,mlaad,speedy-speech,988,553,190,0
+step_audio_editx,test,mlaad,Step-Audio-EditX,1981,0,0,477
+styletts2,train,mlaad,Kitten-TTS | StyleTTS 2 | kokoro,7932,3958,1410,0
+supertonic,test,mlaad,Supertonic,993,0,0,260
+tacotron,train,mlaad,capacitron-t2-c50 | tacotron-DDC | tacotron2 | tacotron2-DCA | tacotron2-DDC | tacotron2-DDC-GST | tacotron2-DDC_ph,10581,5714,1740,0
+tortoise_v2,train,mlaad,tortoise-v2,995,545,188,0
+vits,test,mlaad,facebook/mms-tts-deu | facebook/mms-tts-eng | facebook/mms-tts-fin | facebook/mms-tts-fra | facebook/mms-tts-hun | facebook/mms-tts-nld | facebook/mms-tts-ron | facebook/mms-tts-rus | facebook/mms-tts-swe | facebook/mms-tts-ukr | jenny | vits | vits--neon | vits-female | vits-male | vits-neon,39609,0,0,8800
+voicecore,train,mlaad,VoiceCore,992,549,204,0
+voxcpm,train,mlaad,VoxCPM | VoxCPM-1.5,3964,2169,769,0
+voxtream,train,mlaad,Voxtream,993,533,199,0
+whisperspeech,train,mlaad,WhisperSpeech,1979,1125,199,0
+xtts,test,koaad+mlaad,vixTTS | xtts2 | xtts_v1.1 | xtts_v2,34697,0,0,9587
+zipvoice,test,mlaad,ZipVoice,1977,0,0,518
+zonostts_v0_1,train,mlaad,zonosTTS-v0.1,1975,1034,505,0

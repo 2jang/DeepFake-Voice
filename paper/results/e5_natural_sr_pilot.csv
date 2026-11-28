@@ -1,0 +1,13 @@
+﻿experiment,model,combo,condition,seed,native_sr,n,judged_real@0.5,judged_real@dev,median_logit
+lcnn_KS_raw_s0_pilot,lcnn,KS,raw,0,16000,1000,92.3,98.4,7.727
+lcnn_KS_raw_s0_pilot,lcnn,KS,raw,0,22050,1000,95.3,99.6,14.188
+lcnn_KS_raw_s0_pilot,lcnn,KS,raw,0,44100,1000,95.0,99.8,11.375
+lcnn_KS_harm_s0_pilot,lcnn,KS,harm,0,16000,1000,98.3,98.0,25.625
+lcnn_KS_harm_s0_pilot,lcnn,KS,harm,0,22050,1000,98.0,97.4,19.625
+lcnn_KS_harm_s0_pilot,lcnn,KS,harm,0,44100,1000,95.7,94.1,13.797
+lcnn_KS_aug_s0_pilot,lcnn,KS,aug,0,16000,1000,95.2,97.5,22.25
+lcnn_KS_aug_s0_pilot,lcnn,KS,aug,0,22050,1000,95.5,99.0,17.438
+lcnn_KS_aug_s0_pilot,lcnn,KS,aug,0,44100,1000,93.2,98.8,11.469
+lcnn_KS_aug_all_s0_pilot,lcnn,KS,aug_all,0,16000,1000,95.2,98.0,24.469
+lcnn_KS_aug_all_s0_pilot,lcnn,KS,aug_all,0,22050,1000,93.1,97.8,18.125
+lcnn_KS_aug_all_s0_pilot,lcnn,KS,aug_all,0,44100,1000,87.0,96.0,9.797

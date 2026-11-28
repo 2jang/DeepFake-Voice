@@ -1,0 +1,169 @@
+﻿cond,group,book,native_sr,n,edge_drop_db,model,seen_in_training,called_real_pct,mean_p_real
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,lcnn_c1,False,0.0,0.003
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,rawnet2_c1,False,14.458,0.16
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,aasist_c1,False,71.773,0.721
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,lcnn_c3,False,99.828,0.997
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,rawnet2_c3,False,100.0,0.987
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,aasist_c3,False,98.623,0.942
+clean,target speaker,das_letzte_marchen,22050,581,-12.919,lcnn_call,True,100.0,0.999
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,lcnn_c1,False,0.0,0.0
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,rawnet2_c1,False,1.7,0.02
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,aasist_c1,False,29.6,0.304
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,lcnn_c3,False,100.0,0.999
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,rawnet2_c3,False,100.0,0.98
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,aasist_c3,False,97.7,0.937
+clean,target speaker,das_letzte_marchen,44100,1000,-23.781,lcnn_call,True,100.0,0.999
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,lcnn_c1,False,0.0,0.0
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,rawnet2_c1,False,3.4,0.035
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,aasist_c1,False,66.2,0.628
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,lcnn_c3,False,100.0,0.999
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,rawnet2_c3,False,100.0,0.987
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,aasist_c3,False,97.7,0.931
+clean,target speaker,ferien_vom_ich,22050,1000,-23.111,lcnn_call,True,99.9,0.997
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,lcnn_c1,False,0.0,0.0
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,rawnet2_c1,False,3.162,0.032
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,aasist_c1,False,81.028,0.791
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,lcnn_c3,False,100.0,1.0
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,rawnet2_c3,False,99.605,0.983
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,aasist_c3,False,100.0,0.953
+clean,target speaker,ferien_vom_ich,44100,253,-22.479,lcnn_call,True,100.0,1.0
+clean,target speaker,maerchen,16000,1000,0.617,lcnn_c1,False,100.0,1.0
+clean,target speaker,maerchen,16000,1000,0.617,rawnet2_c1,False,100.0,1.0
+clean,target speaker,maerchen,16000,1000,0.617,aasist_c1,False,100.0,0.999
+clean,target speaker,maerchen,16000,1000,0.617,lcnn_c3,False,19.8,0.205
+clean,target speaker,maerchen,16000,1000,0.617,rawnet2_c3,False,83.6,0.807
+clean,target speaker,maerchen,16000,1000,0.617,aasist_c3,False,98.1,0.948
+clean,target speaker,maerchen,16000,1000,0.617,lcnn_call,True,100.0,1.0
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,lcnn_c1,False,100.0,1.0
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,rawnet2_c1,False,100.0,1.0
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,aasist_c1,False,100.0,0.999
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,lcnn_c3,False,28.6,0.317
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,rawnet2_c3,False,96.2,0.937
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,aasist_c3,False,99.2,0.965
+clean,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-0.601,lcnn_call,True,100.0,1.0
+clean,other dev real speakers,(various),16000,2000,-0.629,lcnn_c1,False,100.0,1.0
+clean,other dev real speakers,(various),16000,2000,-0.629,rawnet2_c1,False,98.8,0.988
+clean,other dev real speakers,(various),16000,2000,-0.629,aasist_c1,False,99.95,0.997
+clean,other dev real speakers,(various),16000,2000,-0.629,lcnn_c3,False,21.45,0.218
+clean,other dev real speakers,(various),16000,2000,-0.629,rawnet2_c3,False,60.7,0.598
+clean,other dev real speakers,(various),16000,2000,-0.629,aasist_c3,False,90.6,0.875
+clean,other dev real speakers,(various),16000,2000,-0.629,lcnn_call,True,100.0,1.0
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,lcnn_c1,False,0.0,0.0
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,rawnet2_c1,False,0.4,0.005
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,aasist_c1,False,7.95,0.087
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,lcnn_c3,False,87.95,0.871
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,rawnet2_c3,False,98.75,0.98
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,aasist_c3,False,79.25,0.766
+clean,dev fake (MLAAD),(various),22050,2000,-26.037,lcnn_call,True,0.3,0.003
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,lcnn_c1,False,0.0,0.002
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,rawnet2_c1,False,7.917,0.101
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,aasist_c1,False,70.052,0.706
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,lcnn_c3,False,99.828,0.998
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,rawnet2_c3,False,100.0,0.987
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,aasist_c3,False,98.623,0.942
+soxr_1pass_q16,target speaker,das_letzte_marchen,22050,581,-27.724,lcnn_call,True,100.0,0.995
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,lcnn_c1,False,0.0,0.0
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,rawnet2_c1,False,0.5,0.007
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,aasist_c1,False,27.1,0.283
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,lcnn_c3,False,100.0,0.999
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,rawnet2_c3,False,100.0,0.98
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,aasist_c3,False,97.5,0.937
+soxr_1pass_q16,target speaker,das_letzte_marchen,44100,1000,-38.218,lcnn_call,True,99.8,0.995
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,lcnn_c1,False,0.0,0.0
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,rawnet2_c1,False,0.9,0.011
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,aasist_c1,False,61.4,0.593
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,lcnn_c3,False,100.0,1.0
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,rawnet2_c3,False,100.0,0.987
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,aasist_c3,False,97.8,0.931
+soxr_1pass_q16,target speaker,ferien_vom_ich,22050,1000,-37.357,lcnn_call,True,99.0,0.975
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,lcnn_c1,False,0.0,0.0
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,rawnet2_c1,False,0.791,0.011
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,aasist_c1,False,77.866,0.76
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,lcnn_c3,False,100.0,1.0
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,rawnet2_c3,False,99.605,0.983
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,aasist_c3,False,100.0,0.954
+soxr_1pass_q16,target speaker,ferien_vom_ich,44100,253,-35.754,lcnn_call,True,100.0,0.997
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,lcnn_c1,False,0.0,0.0
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,rawnet2_c1,False,1.2,0.012
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,aasist_c1,False,37.1,0.379
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,lcnn_c3,False,97.7,0.965
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,rawnet2_c3,False,100.0,0.99
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,aasist_c3,False,98.2,0.95
+soxr_1pass_q16,target speaker,maerchen,16000,1000,-22.774,lcnn_call,True,67.5,0.657
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,lcnn_c1,False,0.4,0.006
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,rawnet2_c1,False,2.4,0.026
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,aasist_c1,False,59.0,0.575
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,lcnn_c3,False,99.0,0.977
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,rawnet2_c3,False,100.0,0.987
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,aasist_c3,False,99.2,0.966
+soxr_1pass_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-23.884,lcnn_call,True,67.3,0.664
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,lcnn_c1,False,0.35,0.004
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,rawnet2_c1,False,1.75,0.019
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,aasist_c1,False,17.7,0.186
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,lcnn_c3,False,81.75,0.812
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,rawnet2_c3,False,99.95,0.993
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,aasist_c3,False,90.75,0.878
+soxr_1pass_q16,other dev real speakers,(various),16000,2000,-23.807,lcnn_call,True,10.45,0.114
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,lcnn_c1,False,0.0,0.0
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,rawnet2_c1,False,0.3,0.004
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,aasist_c1,False,7.8,0.085
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,lcnn_c3,False,93.9,0.931
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,rawnet2_c3,False,98.8,0.981
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,aasist_c3,False,79.1,0.766
+soxr_1pass_q16,dev fake (MLAAD),(various),22050,2000,-40.276,lcnn_call,True,0.0,0.0
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,lcnn_c1,False,0.0,0.001
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,rawnet2_c1,False,7.917,0.1
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,aasist_c1,False,70.568,0.712
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,lcnn_c3,False,99.828,0.998
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,rawnet2_c3,False,100.0,0.987
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,aasist_c3,False,98.623,0.942
+rt_up_44100_q16,target speaker,das_letzte_marchen,22050,581,-36.216,lcnn_call,True,98.107,0.972
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,lcnn_c1,False,0.0,0.0
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,rawnet2_c1,False,0.5,0.007
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,aasist_c1,False,28.7,0.295
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,lcnn_c3,False,100.0,0.999
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,rawnet2_c3,False,100.0,0.98
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,aasist_c3,False,97.3,0.937
+rt_up_44100_q16,target speaker,das_letzte_marchen,44100,1000,-47.153,lcnn_call,True,98.6,0.97
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,lcnn_c1,False,0.0,0.0
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,rawnet2_c1,False,0.9,0.012
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,aasist_c1,False,63.6,0.607
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,lcnn_c3,False,100.0,1.0
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,rawnet2_c3,False,100.0,0.987
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,aasist_c3,False,97.9,0.931
+rt_up_44100_q16,target speaker,ferien_vom_ich,22050,1000,-45.808,lcnn_call,True,90.4,0.873
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,lcnn_c1,False,0.0,0.0
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,rawnet2_c1,False,0.791,0.011
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,aasist_c1,False,78.656,0.77
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,lcnn_c3,False,100.0,1.0
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,rawnet2_c3,False,99.605,0.983
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,aasist_c3,False,100.0,0.953
+rt_up_44100_q16,target speaker,ferien_vom_ich,44100,253,-43.399,lcnn_call,True,98.024,0.956
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,lcnn_c1,False,0.0,0.0
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,rawnet2_c1,False,1.1,0.012
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,aasist_c1,False,32.3,0.332
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,lcnn_c3,False,99.6,0.993
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,rawnet2_c3,False,100.0,0.99
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,aasist_c3,False,98.3,0.95
+rt_up_44100_q16,target speaker,maerchen,16000,1000,-38.076,lcnn_call,True,14.3,0.17
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,lcnn_c1,False,0.0,0.001
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,rawnet2_c1,False,2.2,0.024
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,aasist_c1,False,55.0,0.537
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,lcnn_c3,False,99.2,0.989
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,rawnet2_c3,False,100.0,0.987
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,aasist_c3,False,99.2,0.966
+rt_up_44100_q16,target speaker,mein_weg_als_deutscher_und_jude,16000,1000,-38.718,lcnn_call,True,25.5,0.264
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,lcnn_c1,False,0.0,0.0
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,rawnet2_c1,False,1.75,0.019
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,aasist_c1,False,15.85,0.169
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,lcnn_c3,False,94.15,0.935
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,rawnet2_c3,False,99.95,0.994
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,aasist_c3,False,90.75,0.878
+rt_up_44100_q16,other dev real speakers,(various),16000,2000,-39.035,lcnn_call,True,1.4,0.017
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,lcnn_c1,False,0.0,0.0
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,rawnet2_c1,False,0.3,0.004
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,aasist_c1,False,7.9,0.087
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,lcnn_c3,False,95.35,0.948
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,rawnet2_c3,False,98.85,0.981
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,aasist_c3,False,79.15,0.766
+rt_up_44100_q16,dev fake (MLAAD),(various),22050,2000,-51.048,lcnn_call,True,0.0,0.0

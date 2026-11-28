@@ -11,7 +11,6 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import Wav2Vec2Model
 
 XLSR_MODEL_ID = "facebook/wav2vec2-xls-r-300m"
 XLSR_DIM = 1024
@@ -57,6 +56,10 @@ class _XLSRBase(nn.Module):
 
     def __init__(self, head: nn.Module):
         super().__init__()
+        # transformers 는 불러오는 데 수십 초가 걸린다. 여기서만 쓰므로 실제로 XLS-R 모델을 만들 때 불러온다.
+        # (Windows 에서는 DataLoader 워커마다 이 모듈을 다시 읽기 때문에, 맨 위에 두면 워커 하나에 약 40초가 든다)
+        from transformers import Wav2Vec2Model
+
         self.feature_extractor = Wav2Vec2Model.from_pretrained(XLSR_MODEL_ID)
         self.feature_extractor.eval()
         for p in self.feature_extractor.parameters():
