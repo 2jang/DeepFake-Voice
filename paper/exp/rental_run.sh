@@ -191,6 +191,14 @@ remote_get() {  # remote_get <원격 경로(REMOTE 기준)> <받을 폴더>
   fi
 }
 
+remote_sizes() {  # REMOTE/data 에 있는 파일의 "바이트 이름" 목록
+  if is_remote; then
+    rclone lsf --format "sp" --separator " " "$REMOTE/data/" 2>/dev/null
+  else
+    ( cd "$REMOTE/data" && stat -c '%s %n' -- * 2>/dev/null )
+  fi
+}
+
 remote_put() {  # remote_put <파일> <원격 폴더(REMOTE 기준)>
   if is_remote; then
     rclone copy "$1" "$REMOTE/$2" --drive-chunk-size 128M --retries 5 --low-level-retries 20 --stats-one-line -q
@@ -204,6 +212,19 @@ fetch_data() {
   mkdir -p "$tmp"
   remote_get "data/SHA256SUMS" "$tmp" >/dev/null || die "SHA256SUMS 를 받지 못했다"
   [ -f "$tmp/SHA256SUMS" ] || die "SHA256SUMS 가 없다"
+  # 디스크: 아직 받지 않은 묶음을 풀 자리가 있는지 먼저 본다(풀면 약 1.4배이고, 받는 동안 가장 큰 묶음만큼 더 든다)
+  local total=0 largest=0 size fname need free
+  while read -r size fname; do
+    case "$fname" in
+      *.tar.zst) if [ ! -f "$STATE/data_$fname.done" ]; then total=$(( total + size )); [ "$size" -gt "$largest" ] && largest=$size; fi ;;
+    esac
+  done < <(remote_sizes)
+  if [ "$total" -gt 0 ]; then
+    need=$(( (total * 145 / 100 + largest) / 1048576 ))
+    free=$(df -m "$ROOT" | awk 'NR==2 {print $4}')
+    say "받을 묶음 $(( total / 1048576 )) MB. 풀 자리까지 약 $(( need / 1024 )) GB 가 필요하고 디스크 여유는 $(( free / 1024 )) GB 다"
+    [ "$free" -ge "$need" ] || die "디스크가 모자란다(필요 약 $(( need / 1024 )) GB, 여유 $(( free / 1024 )) GB). 디스크가 더 큰 서버를 쓴다"
+  fi
   local sum name
   while read -r sum name; do
     name=${name#\*}
@@ -273,15 +294,16 @@ run_speed() {
 import json, sys
 from pathlib import Path
 root, epochs = Path(sys.argv[1]), int(sys.argv[2])
-print("속도 (MKS 20만 개, 증강(모든 표본), 1에포크). 시드 하나의 16회는 조합의 크기로 환산했다(KS 는 11.4만 개)")
+print("속도 (MKS, 증강(모든 표본), 1에포크). 첫 에포크라 컴파일 시간이 들어 있어서 실제보다 느리게 나온다")
 total = 0.0
+per_seed = 4 * (3 * 200000 + 113988)   # 조건 4 × (MKS, MK, MS 20만 개 + KS 11.4만 개)
 for p in sorted((root / "experiments" / "e5" / "results").glob("*_speed.json")):
     d = json.loads(p.read_text(encoding="utf-8"))
-    sec = d["epoch_seconds_mean"]
-    hours16 = sec * epochs * (3 * 200000 + 113988) / 200000 * 4 / 3600   # 조합 4 × 조건 4
+    rate = d["train_samples"] / d["epoch_seconds_mean"]
+    hours16 = per_seed * epochs / rate / 3600
     total += hours16
-    print(f"  {d['model']:9s} 에포크 {sec / 60:6.1f}분, 초당 {d['train_samples'] / sec:6.0f}개 → 시드 하나(16회) 학습 약 {hours16:5.1f}시간")
-print(f"  네 모델의 시드 하나씩: 학습만 약 {total:.1f}시간 (표준 점검과 에포크별 채점은 따로 든다)")
+    print(f"  {d['model']:9s} 초당 {rate:6.0f}개 ({d['train_samples']:,}개에 {d['epoch_seconds_mean'] / 60:.1f}분) → 시드 하나(16회) 학습 약 {hours16:5.1f}시간")
+print(f"  잰 모델의 시드 하나씩: 학습만 약 {total:.1f}시간 (표준 점검과 에포크별 채점은 따로 든다)")
 PYEOF
   [ "$ok" -gt 0 ] || die "속도 재기가 하나도 돌지 않았다"
 }
