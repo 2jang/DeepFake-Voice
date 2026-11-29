@@ -1,0 +1,4 @@
+﻿experiment,model,combo,condition,seed,native_sr,n,judged_real@0.5,judged_real@dev,median_logit
+lcnn_MKS_harm_s0_e20,lcnn,MKS_e20,harm,0,16000,1000,37.6,95.2,-0.753
+lcnn_MKS_harm_s0_e20,lcnn,MKS_e20,harm,0,22050,1000,11.7,85.1,-2.721
+lcnn_MKS_harm_s0_e20,lcnn,MKS_e20,harm,0,44100,1000,4.7,66.4,-4.395
