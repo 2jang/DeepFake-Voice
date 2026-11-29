@@ -16,12 +16,17 @@
   --epochs 로 에포크 수를 바꾸면 이름과 data_combo 끝에 _e{N} 이 붙는다(예: lcnn_MKS_harm_s0_e20, MKS_e20).
   표에서 10에포크 실험과 다른 줄로 나오게 하려는 것이다. --patience 를 주지 않으면 에포크 수와 같게 둔다.
 
+짧은 클립을 채우는 방식(--pad): 기본은 zero(뒤를 0 으로)다. repeat 를 주면 클립을 되풀이해 채우고
+  (학습·검증·평가 모두), 이름과 data_combo 끝에 _rp 가 붙는다(예: lcnn_MKS_harm_s0_rp, MKS_rp).
+  4주차에 0 으로 채운 꼬리가 가짜 쪽 증거로 쓰인다는 것을 찾아서, 임대 묶음은 repeat 로 돌린다.
+
 실행 예
   python paper/exp/make_configs.py                                   # LCNN, 조합 4개, 조건 4개, 시드 0
   python paper/exp/make_configs.py --combos MKS MK MS                # 3주차 로컬 묶음(KS 는 시험 학습으로 끝남)
   python paper/exp/make_configs.py --models lcnn --combos KS --seeds 0 --tag pilot
   python paper/exp/make_configs.py --models lcnn specrnet rawnet2 aasist --seeds 0 1 2 --compile --num-workers 16   # 임대 서버용
   python paper/exp/make_configs.py --combos MKS --conds harm aug_all --epochs 20     # 4주차: 에포크 수 확인
+  python paper/exp/make_configs.py --models lcnn specrnet --seeds 0 1 2 --pad repeat --compile --num-workers 16   # 5주차: 되풀이 채움
 
 데이터 로더 워커 수(--num-workers)는 기본이 4 다(로컬). 규격 통일과 증강은 워커(CPU)에서 돌기 때문에
 임대 서버에서는 CPU 코어 수에 맞춰 올린다. 값은 설정 파일의 data.num_workers 에 적히고 결과 JSON 에도 남는다.
@@ -46,8 +51,10 @@ CONDITIONS = {
 
 
 def make(model: str, combo: str, cond: str, seed: int, epochs: int, patience: int, tag: str,
-         full: bool, compile_: bool, num_workers: int = 4) -> dict:
+         full: bool, compile_: bool, num_workers: int = 4, pad: str = "zero") -> dict:
     variant = f"_e{epochs}" if epochs != DEFAULT_EPOCHS else ""  # 에포크 수가 다르면 다른 실험으로 센다
+    if pad != "zero":
+        variant += "_rp"  # 채우는 방식이 다르면 다른 실험으로 센다
     name = f"{model}_{combo}_{cond}_s{seed}{variant}" + (f"_{tag}" if tag else "")
     cfg = {
         "experiment": name,
@@ -67,6 +74,8 @@ def make(model: str, combo: str, cond: str, seed: int, epochs: int, patience: in
         "output_root": "experiments/e5",
         "compile": compile_,
     }
+    if pad != "zero":
+        cfg["data"]["pad_mode"] = pad  # 기본값일 때는 적지 않는다(기존 설정 파일과 바이트 단위로 같게)
     cfg.update(CONDITIONS[cond])
     return cfg
 
@@ -85,6 +94,8 @@ def main() -> None:
     ap.add_argument("--compile", action="store_true", help="torch.compile 을 켠다(Linux 임대 서버용)")
     ap.add_argument("--num-workers", type=int, default=4,
                     help="데이터 로더 워커 수. 기본 4(로컬). 임대 서버에서는 CPU 코어 수에 맞춘다. 0 이면 워커 없이 읽는다")
+    ap.add_argument("--pad", default="zero", choices=["zero", "repeat"],
+                    help="4초보다 짧은 클립을 채우는 방식. repeat 면 이름과 data_combo 끝에 _rp 가 붙는다")
     args = ap.parse_args()
     if args.num_workers < 0:
         ap.error("--num-workers 는 0 이상이어야 한다")
@@ -99,7 +110,7 @@ def main() -> None:
             for cond in args.conds:
                 for seed in args.seeds:
                     cfg = make(model, combo, cond, seed, args.epochs, patience, args.tag, args.full, args.compile,
-                               args.num_workers)
+                               args.num_workers, args.pad)
                     path = OUT / f"{cfg['experiment']}.yaml"
                     with open(path, "w", encoding="utf-8") as f:
                         yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)

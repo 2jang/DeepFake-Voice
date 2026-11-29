@@ -10,6 +10,8 @@
 채점 시간의 대부분이라, 체크포인트마다 다시 읽지 않는다(LCNN 은 작아서 수십 개가 함께 올라간다).
 
 점수: experiments/e5/scores_epochs/{이름}__ep{NNN}__{dev|T1|T2|T3}.npz (로짓 차, 진짜 − 가짜). 있는 것은 건너뛴다.
+      짧은 클립은 그 모델을 학습할 때와 같은 방식으로 채운다(설정의 data.pad_mode). --pad zero|repeat 로 다른 방식을
+      주면 experiments/e5/scores_epochs_pad_{방식}/ 에 따로 쓴다(요약에는 아직 넣지 않는다).
 출력: paper/results/e5_epoch_curve.csv (에포크별), e5_epoch_tables.md (마지막 5에포크의 평균과 흔들림).
       점수 폴더에 있는 실험을 모두 다시 요약한다.
 
@@ -63,18 +65,23 @@ def load_ckpt(cfg: dict, path: Path) -> torch.nn.Module:
 
 
 @torch.no_grad()
-def score(name: str, sets: list[str], workers: int, max_models: int, last: int = 0) -> None:
+def score(name: str, sets: list[str], workers: int, max_models: int, last: int = 0, pad: str = "model") -> None:
     summary = summary_of(name)
     cfg = summary["config"]
+    own = cfg["data"].get("pad_mode", "zero")  # 학습할 때 짧은 클립을 채운 방식
+    use = own if pad == "model" else pad
+    out_dir = OUT if use == own else E5 / f"scores_epochs_pad_{use}"
+    out_dir.mkdir(parents=True, exist_ok=True)
     epochs = epochs_of(name)[-last:] if last else epochs_of(name)
-    todo = [(e, s) for e in epochs for s in sets if not (OUT / f"{name}__ep{e:03d}__{s}.npz").exists()]
+    todo = [(e, s) for e in epochs for s in sets if not (out_dir / f"{name}__ep{e:03d}__{s}.npz").exists()]
     if not todo:
-        print(f"{name}: 채점할 것이 없다(모두 있음)", flush=True)
+        print(f"{name}: 채점할 것이 없다(모두 있음, 채움 {use})", flush=True)
         return
     need_sets = [s for s in sets if any(t[1] == s for t in todo)]
     need_epochs = sorted({e for e, _ in todo})
     parts = [ev.AudioDataset(manifest_of(summary, s), cfg["data"]["num_samples"], is_train=False,
-                             condition=cfg.get("condition"), pre_transform=ev.perturb.get("clean")) for s in need_sets]
+                             condition=cfg.get("condition"), pre_transform=ev.perturb.get("clean"), pad_mode=use)
+             for s in need_sets]
     ends = np.cumsum([len(p) for p in parts])
     batch = ev.BATCH[cfg["model"]["name"]]
     for i in range(0, len(need_epochs), max_models):  # 한 번에 올릴 수 있는 만큼씩. 묶음마다 데이터를 한 번 읽는다
@@ -92,10 +99,10 @@ def score(name: str, sets: list[str], workers: int, max_models: int, last: int =
         for e in chunk:
             logit = np.concatenate(out[e])
             for s, lo, hi in zip(need_sets, np.r_[0, ends[:-1]], ends):
-                np.savez_compressed(OUT / f"{name}__ep{e:03d}__{s}.npz", logit=logit[lo:hi])
+                np.savez_compressed(out_dir / f"{name}__ep{e:03d}__{s}.npz", logit=logit[lo:hi])
         del models
         torch.cuda.empty_cache()
-        print(f"{name}: 에포크 {chunk[0]}~{chunk[-1]} 채점 ({', '.join(need_sets)}, {int(ends[-1]):,}개)", flush=True)
+        print(f"{name}: 에포크 {chunk[0]}~{chunk[-1]} 채점 ({', '.join(need_sets)}, {int(ends[-1]):,}개, 채움 {use})", flush=True)
 
 
 def summarize() -> pd.DataFrame:
@@ -154,7 +161,8 @@ def label_of(name: str) -> tuple[tuple, str]:
 
     key, text = e7.model_label("e5", name)
     m = re.search(r"_e(\d+)(?:_|$)", name)
-    return (key, int(m.group(1)) if m else 0), text + (f" ({m.group(1)}에포크)" if m else "")
+    rp = bool(re.search(r"_rp(?:_|$)", name))  # 되풀이 채움으로 학습한 실험
+    return (key, int(m.group(1)) if m else 0, int(rp)), text + (f" ({m.group(1)}에포크)" if m else "") + (" (되풀이 채움)" if rp else "")
 
 
 def tables(d: pd.DataFrame) -> None:
@@ -240,6 +248,9 @@ def main() -> None:
     ap.add_argument("--last", type=int, default=0, help="마지막 N 에포크만 채점한다. 0 이면 전부")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--max-models", type=int, default=32, help="GPU 에 한꺼번에 올릴 체크포인트 수")
+    ap.add_argument("--pad", default="model", choices=["model", "zero", "repeat"],
+                    help="짧은 클립을 채우는 방식. model 이면 학습할 때와 같은 방식(기본). 다른 방식이면 점수를 따로 쓴다")
+    ap.add_argument("--no-summary", action="store_true", help="채점만 하고 요약 표는 만들지 않는다(임대 서버용)")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     pd.set_option("display.width", 250)
@@ -247,7 +258,9 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
     for name in args.exp:
-        score(name, args.sets, args.workers, args.max_models, args.last)
+        score(name, args.sets, args.workers, args.max_models, args.last, args.pad)
+    if args.no_summary:
+        return
 
     d = summarize()
     if d.empty:

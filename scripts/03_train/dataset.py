@@ -23,6 +23,12 @@
                 (입력 규격이 바뀐 상황을 만든 뒤, 모델이 쓰는 전처리를 그대로 거치게 한다).
   셋 다 주지 않으면 이전과 똑같이 동작한다.
   처리 순서: 읽기 → 자르기·채우기 → (기존 증강) → pre_transform → format_aug → condition
+
+짧은 클립을 채우는 방식 (pad_mode, 논문 4주차):
+  "zero"    뒤를 0 으로 채운다(기본값, 이전과 같다).
+  "repeat"  같은 클립을 처음부터 되풀이해 채운다(ASVspoof 기준선의 방식). 0 인 꼬리가 없으므로
+            음량을 맞출 때 쓰는 유효 길이도 전체 길이가 된다.
+  0 으로 채우면 꼬리가 가짜 쪽 증거로 쓰여서 클립의 길이가 점수에 섞인다(4주차 문서 3.4절).
 """
 
 from __future__ import annotations
@@ -52,7 +58,11 @@ class AudioDataset(Dataset):
         condition: dict | None = None,
         format_aug: dict | None = None,
         pre_transform=None,
+        pad_mode: str = "zero",
     ):
+        if pad_mode not in ("zero", "repeat"):
+            raise ValueError(f"pad_mode 는 'zero' 또는 'repeat' 이어야 한다: {pad_mode!r}")
+        self.pad_mode = pad_mode
         self.df = pd.read_csv(manifest_path)
         self.num_samples = num_samples
         self.is_train = is_train
@@ -144,7 +154,11 @@ class AudioDataset(Dataset):
                 start = (len(wav) - self.num_samples) // 2
             wav = wav[start : start + self.num_samples]
         elif len(wav) < self.num_samples:
-            wav = np.pad(wav, (0, self.num_samples - len(wav)))
+            if self.pad_mode == "repeat" and len(wav):
+                wav = np.tile(wav, self.num_samples // len(wav) + 1)[: self.num_samples]
+                valid_len = self.num_samples  # 0 인 꼬리가 없다
+            else:
+                wav = np.pad(wav, (0, self.num_samples - len(wav)))
 
         if self.augment_config:
             wav = self._apply_augmentation(wav, skip_codec=codec_decided)

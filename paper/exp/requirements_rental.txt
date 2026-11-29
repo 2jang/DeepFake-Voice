@@ -1,0 +1,14 @@
+# 임대 서버에서 E5 학습과 채점에 필요한 것만 (rental_run.sh 가 깐다).
+# torch 는 서버 이미지에 들어 있는 것을 쓴다(2.5 이상, CUDA 빌드). 여기서 다시 깔지 않는다.
+# 버전은 로컬에서 결과를 낸 환경(Python 3.12)과 맞췄다. Python 3.11 이상이 필요하다.
+numpy==2.2.6
+pandas==3.0.3
+scipy==1.16.0
+scikit-learn==1.6.1
+soundfile==0.13.1
+soxr==0.5.0.post1
+av==15.0.0
+pyyaml==6.0.2
+tqdm==4.67.1
+tensorboard==2.20.0
+pytest==8.3.5

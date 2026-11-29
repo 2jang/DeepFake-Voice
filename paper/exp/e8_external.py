@@ -223,13 +223,19 @@ def score(args: argparse.Namespace) -> None:
         raise SystemExit("manifest 가 없다. prepare 를 먼저 돌린다")
     lens = {s: len(pd.read_csv(MANIFESTS / f"{s}.csv", usecols=["label"])) for s in sets}
 
-    # 전처리가 같은 모델끼리 묶는다. 기존 체크포인트와 raw·aug·aug_all 은 평가 때 전처리가 없다
+    # 전처리가 같은 모델끼리 묶는다. 기존 체크포인트와 raw·aug·aug_all 은 평가 때 전처리가 없다.
+    # 짧은 클립을 채우는 방식(data.pad_mode)도 모델을 학습할 때와 같게 한다
     groups: dict[str, list[tuple[str, str, dict | None]]] = {}
+    pads: dict[str, str] = {}
     for tag in args.old:
-        groups.setdefault("null", []).append(("old", tag, None))
+        groups.setdefault("null|zero", []).append(("old", tag, None))
+        pads["null|zero"] = "zero"
     for name in e5_names(args.e5):
-        cond = json.loads((E5 / "results" / f"{name}.json").read_text(encoding="utf-8"))["config"].get("condition")
-        groups.setdefault(json.dumps(cond, sort_keys=True), []).append(("e5", name, cond))
+        config = json.loads((E5 / "results" / f"{name}.json").read_text(encoding="utf-8"))["config"]
+        cond, pad = config.get("condition"), config["data"].get("pad_mode", "zero")
+        key = f"{json.dumps(cond, sort_keys=True)}|{pad}"
+        groups.setdefault(key, []).append(("e5", name, cond))
+        pads[key] = pad
 
     for key, members in groups.items():
         todo_sets = [s for s in sets if any(not score_path(k, n, s).exists() or args.force for k, n, _ in members)]
@@ -246,7 +252,8 @@ def score(args: argparse.Namespace) -> None:
                 summary = json.loads((E5 / "results" / f"{name}.json").read_text(encoding="utf-8"))
                 m, bs = ev.load_model(summary), ev.BATCH[summary["config"]["model"]["name"]]
             models.append((kind, name, m, bs))
-        parts = [ev.AudioDataset(MANIFESTS / f"{s}.csv", N, is_train=False, condition=cond) for s in todo_sets]
+        parts = [ev.AudioDataset(MANIFESTS / f"{s}.csv", N, is_train=False, condition=cond, pad_mode=pads[key])
+                 for s in todo_sets]
         dl = DataLoader(ConcatDataset(parts), batch_size=args.batch, shuffle=False, num_workers=args.workers)
         out = {(k, n): [] for k, n, _, _ in models}
         print(f"묶음(전처리 {key}): 모델 {len(models)}개, {', '.join(f'{s} {lens[s]:,}개' for s in todo_sets)}", flush=True)

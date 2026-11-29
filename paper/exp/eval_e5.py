@@ -73,7 +73,8 @@ def score_all(model, summary: dict, jobs: dict[str, tuple[Path, str]], workers: 
     if not todo:
         return
     parts = [AudioDataset(m, cfg["data"]["num_samples"], is_train=False, condition=cfg.get("condition"),
-                          pre_transform=perturb.get(c)) for m, c in todo.values()]
+                          pre_transform=perturb.get(c), pad_mode=cfg["data"].get("pad_mode", "zero"))
+             for m, c in todo.values()]
     dl = DataLoader(ConcatDataset(parts), batch_size=BATCH[cfg["model"]["name"]], shuffle=False, num_workers=workers)
     out = []
     for wav, _ in dl:

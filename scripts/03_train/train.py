@@ -228,9 +228,15 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
         print(f"  Condition (all splits): {condition}")
     if format_aug is not None:
         print(f"  Format augmentation (train only): {format_aug or 'defaults'}")
+    # 짧은 클립을 채우는 방식. 설정에 없으면 "zero"(뒤를 0 으로)이고 이전과 같이 동작한다.
+    pad_mode = cfg["data"].get("pad_mode", "zero")
+    if pad_mode != "zero":
+        print(f"  Padding of short clips (all splits): {pad_mode}")
     train_ds = AudioDataset(cfg["data"]["train_manifest"], num_samples, is_train=True, seed=seed,
-                            augment_config=augment_config, condition=condition, format_aug=format_aug)
-    dev_ds = AudioDataset(cfg["data"]["dev_manifest"], num_samples, is_train=False, seed=seed, condition=condition)
+                            augment_config=augment_config, condition=condition, format_aug=format_aug,
+                            pad_mode=pad_mode)
+    dev_ds = AudioDataset(cfg["data"]["dev_manifest"], num_samples, is_train=False, seed=seed, condition=condition,
+                          pad_mode=pad_mode)
 
     persistent = num_workers > 0
     prefetch = 4 if num_workers > 0 else None
@@ -386,7 +392,8 @@ def run_experiment(config_path: str, epochs_override: int | None, device_str: st
         if not Path(eval_path).exists():
             print(f"    {eval_name}: manifest not found ({eval_path})")
             continue
-        eval_ds = AudioDataset(eval_path, num_samples, is_train=False, seed=seed, condition=condition)
+        eval_ds = AudioDataset(eval_path, num_samples, is_train=False, seed=seed, condition=condition,
+                               pad_mode=pad_mode)
         eval_loader = DataLoader(eval_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
         m, e_labels, e_scores = evaluate(model, eval_loader, device, return_scores=True)
         print(f"    {eval_name:5s}  EER={m['eer']:.4f}  minDCF={m['mindcf']:.4f}  Acc={m['accuracy']:.4f}  F1={m['f1']:.4f}  AUC={m['auc']:.4f}  FPR={m['fpr']:.4f}  FNR={m['fnr']:.4f}  FPR@EER={m['fpr_eer']:.4f}  FNR@EER={m['fnr_eer']:.4f}")
