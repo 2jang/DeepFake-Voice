@@ -11,6 +11,7 @@ scripts/03_train의 모델 정의와 experiments/checkpoints의 학습 완료 �
 
 from __future__ import annotations
 
+import os
 import sys
 import threading
 import time
@@ -26,7 +27,10 @@ sys.path.insert(0, str(PROJECT_ROOT / "scripts" / "03_train"))
 from models import get_model  # noqa: E402
 
 SAMPLE_RATE = 16_000
-BATCH_SIZE = 64  # 윈도우 배치 추론 상한
+# 윈도우 배치 추론 상한. CPU 에서는 배치를 키워도 거의 빨라지지 않고 메모리만 배치 크기만큼 늘어난다
+# (윈도우 하나에 LCNN·SpecRNet 8초 모델은 약 60MB, AASIST 는 약 300MB).
+# GPU 가 없는 서버에서는 환경 변수 DFV_BATCH_SIZE 로 줄인다.
+BATCH_SIZE = max(1, int(os.environ.get("DFV_BATCH_SIZE", "64")))
 
 # 웹앱에 노출할 모델 목록. t2_eer는 results_v2.csv의 T2(KoAAD holdout) EER(%).
 # group은 프론트 <optgroup> 구분용, compare=True인 모델만 "전체 모델 비교"에 포함.
@@ -96,6 +100,19 @@ MODEL_SPECS: list[dict] = [
 DEFAULT_MODEL_ID = "lcnn_aug_both"
 
 
+def _zero_denormals(state: dict[str, torch.Tensor]) -> None:
+    """가중치에 섞인 denormal(절댓값이 가장 작은 정규 float 보다 작은 수)을 0으로 바꾼다.
+
+    CPU 는 denormal 이 낀 곱셈을 수십 배 느리게 처리한다(GPU 는 차이가 없다).
+    rawnet2 체크포인트는 GRU 가중치의 약 40%가 denormal 이어서 N150 에서 4초 윈도우 하나에
+    3.9초가 걸렸고, 0으로 바꾸면 0.25초가 된다. float32 기준 1.2e-38 보다 작은 값이라
+    판정 확률은 달라지지 않는다. 파일은 그대로 두고 불러온 값만 바꾼다.
+    """
+    for t in state.values():
+        if t.is_floating_point():
+            t.masked_fill_(t.abs() < torch.finfo(t.dtype).tiny, 0.0)
+
+
 class DetectionEngine:
     """체크포인트 lazy-load + 캐시. 스레드 안전(추론 직렬화)."""
 
@@ -144,6 +161,8 @@ class DetectionEngine:
             model = get_model(spec["arch"], num_classes=2, num_samples=spec["num_samples"])
             state = torch.load(self.ckpt_dir / spec["ckpt"], map_location="cpu", weights_only=True)
             consume_prefix_in_state_dict_if_present(state, "_orig_mod.")
+            if self.device.type == "cpu":
+                _zero_denormals(state)
             model.load_state_dict(state)
             model.eval().to(self.device)
             self._cache[model_id] = model

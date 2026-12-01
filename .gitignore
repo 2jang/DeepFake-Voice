@@ -7,3 +7,6 @@ experiments
 __pycache__
 *.pyc
 .ipynb_checkpoints
+
+# 홈서버 전용 설정
+.env.homeserver
