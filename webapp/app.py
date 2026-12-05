@@ -36,9 +36,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 try:  # `python webapp/app.py` 실행
+    from api_docs import add_scalar_docs
     from audio_utils import AudioDecodeError, audio_warnings, load_audio_16k, spectrogram_data_uri, waveform_envelope
     from inference import DEFAULT_MODEL_ID, SAMPLE_RATE, DetectionEngine
 except ImportError:  # `uvicorn webapp.app:app` 실행
+    from webapp.api_docs import add_scalar_docs
     from webapp.audio_utils import AudioDecodeError, audio_warnings, load_audio_16k, spectrogram_data_uri, waveform_envelope
     from webapp.inference import DEFAULT_MODEL_ID, SAMPLE_RATE, DetectionEngine
 
@@ -68,7 +70,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="한국어 딥페이크 음성 탐지 데모", lifespan=lifespan)
+# API 문서는 /docs 의 Scalar 화면 하나만 둔다(기본 Swagger UI·ReDoc 은 끈다). 내용은 /openapi.json.
+app = FastAPI(title="한국어 딥페이크 음성 탐지 데모", lifespan=lifespan, docs_url=None, redoc_url=None)
+add_scalar_docs(app)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
