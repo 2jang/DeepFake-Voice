@@ -1,5 +1,7 @@
 # DeepFake-Voice · 한국어 딥페이크 음성 탐지
 
+[![status](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.2jang.dev%2Fapi%2Fbadge%3Fid%3Ddeepfake-voice%26label%3Dstatus%26up%3DOnline%26down%3DOffline%26colorUp%3D10b981%26colorDown%3Ddf484a&style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=065f46)](https://status.2jang.dev)
+
 목소리가 실제 사람이 말한 것인지, AI 음성 합성·복제(TTS, 보이스 클로닝)로 만든 가짜인지 판정하는 탐지 모델과 웹 데모입니다.
 
 - 공개 음성 데이터로 경량 탐지 모델 4종을 직접 학습시키고 비교했습니다.
